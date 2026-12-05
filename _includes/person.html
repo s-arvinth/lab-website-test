@@ -1,23 +1,34 @@
 {%- assign p = include.p -%}
-<article class="lc-card lc-person{% if p.lead %} lc-person-lead{% endif %}">
-  {%- if p.photo %}
-  <img class="lc-avatar" src="{{ p.photo | prepend: '/' | relative_url }}" alt="{{ p.name }}" width="96" height="96" loading="lazy">
-  {%- else %}
-  <span class="lc-avatar lc-initial" aria-hidden="true">{{ p.name | slice: 0 }}</span>
-  {%- endif %}
-  <div class="lc-person-body">
-    <h2 class="lc-ctitle">{{ p.name }}</h2>
-    <p class="lc-role">{{ p.role }}</p>
-    {%- if p.bio %}<div class="lc-bio">{{ p.bio | markdownify }}</div>{% endif %}
-    {% if p.teaching %}<h3>Teaching</h3>
-    <div class="lc-bio">{{ p.teaching | markdownify }}</div>{% endif %}
-    <p class="lc-iconlinks">
+{%- comment %} Bios are written with site-root links. Make them work when the site sits under a sub-path. {% endcomment -%}
+{%- capture root_href %}href="{{ site.baseurl }}/{% endcapture -%}
+<article class="bl-member{% if p.lead %} bl-member-lead{% endif %}{% if include.small %} bl-member-small{% endif %}">
+  <div class="bl-portrait">
+    {%- if p.photo %}
+    <img src="{{ p.photo | prepend: '/' | relative_url }}" alt="{{ p.name }}" width="296" height="296" loading="lazy">
+    {%- else %}
+    <span aria-hidden="true">{{ p.name | slice: 0 }}</span>
+    {%- endif %}
+  </div>
+  <div class="bl-member-body">
+    <h2 class="bl-member-name">{{ p.name }}</h2>
+    <p class="bl-member-role">
+      {%- assign roles = p.role | split: ";" -%}
+      {%- for r in roles %}{{ r | strip }}{% unless forloop.last %}<br>{% endunless %}{% endfor -%}
+    </p>
+    {%- if p.bio %}<div class="bl-member-bio">{{ p.bio | markdownify | replace: 'href="/', root_href }}</div>{% endif %}
+    {%- if p.teaching %}
+    <h3 class="bl-member-sub">Teaching</h3>
+    <div class="bl-member-bio">{{ p.teaching | markdownify | replace: 'href="/', root_href }}</div>
+    {%- endif %}
+    {%- if p.links %}
+    <p class="bl-member-links">
       {%- for k in p.links %}
       {%- assign kind = k[0] -%}
       {%- assign href = k[1] -%}
       {%- if kind == "email" %}{% assign href = href | prepend: "mailto:" %}{% endif %}
-      <a href="{{ href }}" aria-label="{{ p.name }}: {{ kind }}" title="{{ kind | capitalize }}">{% include icon.html name=kind %}</a>
+      <a href="{{ href }}">{% if kind == "github" %}GitHub{% elsif kind == "orcid" %}ORCID{% elsif kind == "scholar" %}Google Scholar{% else %}{{ kind | capitalize }}{% endif %}</a>
       {%- endfor %}
     </p>
+    {%- endif %}
   </div>
 </article>

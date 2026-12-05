@@ -11,12 +11,10 @@
 <meta property="og:description" content="{{ page_desc | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
 <link rel="icon" href="{{ '/assets/img/logos/favicon.ico' | relative_url }}" sizes="any">
 <link rel="icon" href="{{ '/assets/img/logos/favicon-32.png' | relative_url }}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ '/assets/img/logos/apple-touch-icon.png' | relative_url }}">
-<script>
-  const t = localStorage.getItem("lc-theme");
-  if (t) document.documentElement.dataset.theme = t;
-</script>
+<link rel="preload" href="{{ '/assets/fonts/inter-latin-300-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">

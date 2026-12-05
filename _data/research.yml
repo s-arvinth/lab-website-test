@@ -5,8 +5,54 @@ themes:
   - Machine learning benchmarks for enzymes and molecules
   - Process systems and control
 
+# The five scales the lab works at. The home page animation, the home page
+# "Research areas" list and the Research page are all built from this list.
+#   key      must match a scene in assets/js/dotfield.js
+#   label    one word, shown on the tabs under the animation
+#   line     one line, shown under the tabs while that scene plays
+#   title    heading of the research area
+#   summary  one short paragraph
+# DRAFT WORDING: to be confirmed by Nirav.
+areas:
+  - key: molecules
+    label: Molecules
+    line: Foundation models that generate new molecules for drug design.
+    title: Generative AI for molecules
+    summary: >-
+      We train foundation models on large chemical libraries to generate new molecules for drug design.
+      We also build models that predict the properties of a molecule from its structure in a way chemists can interpret.
+  - key: reactions
+    label: Reactions
+    line: AI for retrosynthesis, enzymes and reaction prediction.
+    title: Reactions, enzymes and retrosynthesis
+    summary: >-
+      We develop AI methods for chemical retrosynthesis and for enzymatic reactions, such as predicting kinetic parameters, binding and reaction outcomes.
+      We also build benchmarks that test these models without data leakage.
+  - key: networks
+    label: Networks
+    line: Metabolic and reaction networks reconstructed from data.
+    title: Metabolic and reaction networks
+    summary: >-
+      We reconstruct genome-scale metabolic models from omics data and make them thermodynamically consistent.
+      We also identify reaction networks and their kinetics directly from measurements.
+  - key: processes
+    label: Processes
+    line: Sensing, estimation and control of bioprocesses.
+    title: Process monitoring and control
+    summary: >-
+      We combine online sensors such as near-infrared spectroscopy with estimation and model predictive control,
+      so that bioprocesses and chemical processes stay close to their best operating conditions.
+  - key: populations
+    label: Populations
+    line: Disease models that help plan public health interventions.
+    title: Disease modelling for public health
+    summary: >-
+      We build mathematical and machine learning models of HPV infection and cervical cancer in India.
+      We use them to compare screening, vaccination and treatment strategies.
+
 cards:
   - title: Leak-CURBER
+    area: reactions
     tag: "NeurIPS 2026 · Benchmark"
     summary: >-
       Leak-CURBER is a benchmark for enzymatic reaction tasks with leakage-aware data splits.
@@ -16,6 +62,7 @@ cards:
       - {label: Code, url: "https://github.com/bisect-group/Leak-CURBER"}
     # TODO: Replace summary with the paper abstract wording if Nirav prefers.
   - title: SPECTRA
+    area: networks
     tag: "Metabolic modelling · bioRxiv 2026"
     summary: >-
       SPECTRA reconstructs metabolic models from multi-omics data at many scales.
@@ -25,6 +72,7 @@ cards:
       - {label: Python code, url: "https://github.com/bisect-group/spectra-cobra"}
       - {label: Docs, url: "https://spectra-cobra.readthedocs.io"}
   - title: ThermOptCOBRA
+    area: networks
     tag: "Metabolic modelling · iScience 2025"
     summary: >-
       ThermOptCOBRA finds and removes thermodynamically infeasible cycles in genome-scale metabolic models.
@@ -34,6 +82,7 @@ cards:
       - {label: MATLAB code, url: "https://github.com/bisect-group/Protocol_ThermOptCOBRA"}
       - {label: Python code, url: "https://github.com/bisect-group/thermoptcobrapy"}
   - title: NovoMolGen
+    area: molecules
     tag: "Molecule generation · arXiv 2025"
     summary: >-
       NovoMolGen is a family of transformer foundation models pretrained on 1.5 billion molecules for de novo molecule generation.
@@ -50,6 +99,7 @@ cards:
       - {label: Paper, url: "https://arxiv.org/abs/2511.08029"}
       - {label: Code, url: "https://github.com/bisect-group/BiCA"}
   - title: Functional groups for molecular property prediction
+    area: molecules
     tag: "Cheminformatics · JCIM 2026"
     summary: >-
       FGMolProp predicts molecular properties from the functional groups in a molecule.
@@ -58,6 +108,7 @@ cards:
       - {label: Paper, url: "https://doi.org/10.1021/acs.jcim.5c02769"}
       - {label: Code, url: "https://github.com/bisect-group/fgmolprop"}
   - title: SINDy-CRN
+    area: networks
     research_only: true
     tag: "Reaction network identification · CDC 2023"
     summary: >-

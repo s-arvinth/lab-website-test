@@ -1,11 +1,45 @@
 ---
 layout: default
 ---
-<div class="lc-wrap lc-section lc-page">
-  <h1 class="lc-pagetitle">{{ page.title }}</h1>
-  {{ content }}
-  {%- if site.data.research.themes %}
-  <ul class="lc-themes">{% for t in site.data.research.themes %}<li class="lc-venue">{{ t }}</li>{% endfor %}</ul>
-  {%- endif %}
-  {% include research_cards.html full=true %}
-</div>
+{% include pagehead.html %}
+{%- assign areas = site.data.research.areas -%}
+{%- assign cards = site.data.research.cards -%}
+<section class="bl-section">
+  <div class="bl-wrap">
+    {%- for a in areas %}
+    {%- assign projects = cards | where: "area", a.key -%}
+    <div class="bl-area-block" id="{{ a.key }}">
+      <article class="bl-area" data-dotfield-replay>
+        <div class="bl-area-text">
+          <p class="bl-eyebrow">{{ a.label }}</p>
+          <h2 class="bl-h2">{{ a.title }}</h2>
+          <p>{{ a.summary }}</p>
+        </div>
+        <div class="bl-area-glyph">
+          <canvas class="bl-field" data-dotfield="glyph" data-scene="{{ a.key }}" aria-hidden="true"></canvas>
+        </div>
+      </article>
+      {%- if projects.size > 0 %}
+      <div class="bl-projects">
+        {%- for c in projects %}
+        <div id="{{ c.title | slugify }}">{% include project.html c=c %}</div>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+    </div>
+    {%- endfor %}
+
+    {%- assign others = cards | where_exp: "c", "c.area == nil" -%}
+    {%- if others.size > 0 %}
+    <div class="bl-area-block">
+      <p class="bl-eyebrow">More from the lab</p>
+      <div class="bl-projects">
+        {%- for c in others %}
+        <div id="{{ c.title | slugify }}">{% include project.html c=c %}</div>
+        {%- endfor %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+<script src="{{ '/assets/js/dotfield.js' | relative_url }}" defer></script>

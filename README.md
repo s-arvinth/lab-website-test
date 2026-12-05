@@ -6,25 +6,28 @@ Source of <https://bisect-group.github.io>. Jekyll site with a custom theme.
 
 | What | Where |
 | --- | --- |
-| Home, People, Research, Publications, News pages | `_pages/` (front matter sets `layout`, `permalink`, `nav`, `nav_order`) |
+| Home, Research, Lab Members, Publications, Software, News, Contact pages | `_pages/` (front matter sets `layout`, `permalink`, `nav`, `nav_order`) |
+| Home page tagline, research heading and summary | `_pages/index.md` |
+| Research areas and projects | `_data/research.yml` |
 | Members | `_data/people.yml` (photos in `assets/img/people/`) |
-| Research | `_data/research.yml` |
 | News items | `_news/YYYY-MM-slug.md` |
 | Papers | `_bibliography/papers.bib` |
 
+Research fields:
+
+- `areas`: the five scales the lab works at. Each has a `key`, a one-word `label`, a one-line `line`, a `title`, and a `summary`. The home page animation, the home page list, and the Research page are built from this list.
+- `cards`: a list of projects with `title`, `tag`, `summary`, and `links` (each link has `label` and `url`). `area` attaches a project to a research area by its `key`. A project with no `area` appears under "More from the lab".
+- The Software page lists every project that has a link whose label contains "code".
+
 People fields:
 
-- `name`, `role`
+- `name`, `role` (separate several roles with `;`)
+- `lead: true` for the head of the lab
 - `group`: `current` or `alumni`
 - `photo`: path such as `assets/img/people/name.webp`, or `null` to show an initial
 - `bio`: Markdown text
 - `links`: `email`, `github`, `scholar`, `orcid`, or `website`
 - `todo`: an internal note. The site never shows it.
-
-Research fields:
-
-- `themes`: a list of short labels
-- `cards`: a list of `title`, `tag`, `summary`, and `links` (each link has `label` and `url`)
 
 News fields:
 
@@ -32,7 +35,16 @@ News fields:
 - `title`: the bold heading
 - The body is Markdown.
 
-Optional bib fields: `abbr` (venue pill), `html` (project page), `pdf`, `doi`, `code`, `arxiv`, `note`, `selected={true}` (show on Home).
+Optional bib fields: `abbr`, `html` (project page), `pdf`, `doi`, `code`, `arxiv`, `note`, `selected={true}` (show on Home).
+
+## The dot animation
+
+`assets/js/dotfield.js` draws the field of dots on the home page. It has five scenes, one for each research area: `molecules`, `reactions`, `networks`, `processes`, and `populations`. The scene keys must match the `key` values in `_data/research.yml`.
+
+- `<canvas data-dotfield="hero">` loops through all scenes. The buttons under it jump to a scene.
+- `<canvas data-dotfield="glyph" data-scene="networks">` plays one scene once and holds its last frame.
+- Add `?df_scene=2&df_t=3.5` to the home page URL to freeze the animation on one frame. `df_scene` counts from 0.
+- The animation stops for visitors who ask their system for reduced motion. They see each scene's finished frame.
 
 ## Build locally
 
@@ -60,8 +72,8 @@ The tab icon files are `favicon.ico`, `favicon-32.png`, `favicon-192.png`, and `
 ## Theme
 
 - Layouts are in `_layouts/`, partials in `_includes/`, and styles in `assets/css/site.css`.
-- Fonts (Inter, Source Serif 4) are in `assets/fonts/` with their licences. The site loads no external resources.
-- Dark mode follows the system setting. The header button overrides it.
+- The font is Inter, in `assets/fonts/` with its licence. The site loads no external resources.
+- The layout follows the Newman Lab site at Stanford (<https://anlab.stanford.edu>): a wordmark and a dot graphic in the hero, a news box that overlaps it, and plain text sections. The code and the animation are written for this site.
 
 ## Licence
 
