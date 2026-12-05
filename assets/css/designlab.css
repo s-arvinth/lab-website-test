@@ -1,0 +1,82 @@
+/* Design tool panel (test site only). It keeps its own look, whatever design is being tried. */
+
+.dl-toggle, .dl-panel, .dl-panel * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-transform: none; }
+
+.dl-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1001;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+}
+.dl-toggle:hover { background: #1f2937; }
+.dl-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111827; }
+html.dl-open .dl-toggle { display: none; }
+
+.dl-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: none;
+  width: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0 20px;
+  border-left: 1px solid #d9dee6;
+  background: #fff;
+  color: #111827;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: -10px 0 30px rgba(15, 23, 42, 0.08);
+}
+html.dl-open .dl-panel { display: block; }
+/* On wide screens the page makes room, so nothing is hidden behind the panel. */
+@media (min-width: 1100px) {
+  html.dl-open body { margin-right: 320px; }
+}
+
+.dl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #e5e9ef; background: #fff; }
+.dl-head strong { font-size: 14px; font-weight: 700; }
+.dl-close { padding: 5px 10px; border: 1px solid #cfd6df; border-radius: 6px; background: #fff; color: #111827; font-size: 12px; cursor: pointer; }
+.dl-close:hover { border-color: #111827; }
+
+.dl-sec { padding: 14px 16px 0; }
+.dl-label { margin-bottom: 7px; color: #4b5563; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.dl-select, .dl-input { width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid #cfd6df; border-radius: 6px; background: #fff; color: #111827; font-size: 13px; }
+.dl-note { margin: 8px 0 0; color: #4b5563; font-size: 12.5px; }
+.dl-note:empty { display: none; }
+.dl-status { min-height: 18px; margin: 6px 0 0; color: #b45309; font-size: 12.5px; font-weight: 600; }
+.dl-row { display: flex; gap: 6px; margin-top: 8px; }
+.dl-row .dl-input { flex: 1; }
+.dl-btn { flex: 0 0 auto; height: 34px; padding: 0 11px; border: 1px solid #cfd6df; border-radius: 6px; background: #f6f7f9; color: #111827; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.dl-btn:hover { border-color: #111827; }
+.dl-link { margin-top: 8px; padding: 0; border: 0; background: none; color: #b91c1c; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.dl-link[hidden] { display: none; }
+
+.dl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dl-chip { padding: 6px 10px; border: 1px solid #cfd6df; border-radius: 999px; background: #fff; color: #111827; font-size: 12.5px; line-height: 1.2; cursor: pointer; }
+.dl-chip:hover { border-color: #111827; }
+.dl-chip[aria-pressed="true"] { border-color: #111827; background: #111827; color: #fff; }
+.dl-help { margin: 6px 0 0; color: #6b7280; font-size: 12px; }
+.dl-panel button:focus-visible, .dl-panel select:focus-visible, .dl-panel input:focus-visible, .dl-panel a:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+.dl-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e5e9ef; }
+.dl-foot a { color: #1d4ed8; font-size: 13px; text-decoration: underline; }
+
+@media (max-width: 560px) {
+  .dl-panel { width: 100%; top: auto; height: 62vh; border-left: 0; border-top: 1px solid #d9dee6; box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12); }
+}
+@media print {
+  .dl-toggle, .dl-panel { display: none !important; }
+}
