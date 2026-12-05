@@ -1,5 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{%- if site.test_site %}
+<meta name="robots" content="noindex, nofollow">
+{%- endif %}
 {%- assign page_title = page.title | default: site.title -%}
 <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page_title }} | {{ site.title }}{% endif %}</title>
 {%- assign page_desc = page.description | default: site.description | strip_newlines | strip -%}

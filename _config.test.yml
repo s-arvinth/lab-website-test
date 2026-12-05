@@ -1,0 +1,7 @@
+# Overrides for the personal test copy of the lab site.
+# The deploy workflow in this repo builds with: --config _config.yml,_config.test.yml
+# The real lab site never loads this file.
+url: https://arvinthshanmugam.com
+baseurl: /lab-website-test
+test_site: true
+exclude: [README.md, TESTING.md, LICENSE, vendor, .github]

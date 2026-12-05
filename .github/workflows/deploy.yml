@@ -21,7 +21,7 @@ jobs:
         with:
           ruby-version: "4.0"
           bundler-cache: true
-      - run: bundle exec jekyll build
+      - run: bundle exec jekyll build --config _config.yml,_config.test.yml
         env:
           JEKYLL_ENV: production
       - uses: peaceiris/actions-gh-pages@v4
