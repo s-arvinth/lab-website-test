@@ -4,4 +4,6 @@
 url: https://arvinthshanmugam.com
 baseurl: /lab-website-test
 test_site: true
-exclude: [README.md, TESTING.md, LICENSE, vendor, .github]
+# Shows the design tool (the "Design" button) and the Versions page.
+design_lab: true
+exclude: [README.md, TESTING.md, LICENSE, vendor, .github, scripts]

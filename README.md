@@ -37,13 +37,24 @@ News fields:
 
 Optional bib fields: `abbr`, `html` (project page), `pdf`, `doi`, `code`, `arxiv`, `note`, `selected={true}` (show on Home).
 
+## Design switches and versions
+
+The look of the site is set by switches: hero layout, lab name style, dot field outline, dot style, motion, opening scene, type, colours, news layout, research layout, and portrait shape. `_data/designs.yml` lists every switch and its options, the named versions (each a combination of switch values), and which version is the default.
+
+- The default version's switches are written onto `<html>` as `data-` attributes when the site is built. `assets/css/site.css` and `assets/js/dotfield.js` read them.
+- To change the site's design, change `default` in `_data/designs.yml`, or edit that version's `set`.
+- To add a switch option, add it to `knobs` in `_data/designs.yml` and write its CSS under the matching section of `assets/css/site.css`.
+
+The design tool, the Versions page, and the frozen copies exist only on the test site. `TESTING.md` covers them.
+
 ## The dot animation
 
-`assets/js/dotfield.js` draws the field of dots on the home page. It has five scenes, one for each research area: `molecules`, `reactions`, `networks`, `processes`, and `populations`. The scene keys must match the `key` values in `_data/research.yml`.
+`assets/js/dotfield.js` draws the field of dots on the home page. It has five scenes, one for each research area: `molecules`, `reactions`, `networks`, `processes`, and `populations`. The scene keys must match the `key` values in `_data/research.yml`. An optional opening scene, `title`, writes the lab name in dots.
 
 - `<canvas data-dotfield="hero">` loops through all scenes. The buttons under it jump to a scene.
 - `<canvas data-dotfield="glyph" data-scene="networks">` plays one scene once and holds its last frame.
-- Add `?df_scene=2&df_t=3.5` to the home page URL to freeze the animation on one frame. `df_scene` counts from 0.
+- Add `?df_scene=networks&df_t=3.5` to the home page URL to freeze the animation on one frame. `df_scene` takes a scene key, or 0 to 4 for the five research scenes.
+- Text laid over the hero clears the dots beneath it. Mark the element with `data-dotfield-mask`.
 - The animation stops for visitors who ask their system for reduced motion. They see each scene's finished frame.
 
 ## Build locally
@@ -72,8 +83,8 @@ The tab icon files are `favicon.ico`, `favicon-32.png`, `favicon-192.png`, and `
 ## Theme
 
 - Layouts are in `_layouts/`, partials in `_includes/`, and styles in `assets/css/site.css`.
-- The font is Inter, in `assets/fonts/` with its licence. The site loads no external resources.
-- The layout follows the Newman Lab site at Stanford (<https://anlab.stanford.edu>): a wordmark and a dot graphic in the hero, a news box that overlaps it, and plain text sections. The code and the animation are written for this site.
+- The fonts (Inter, IBM Plex Sans and Mono, Space Grotesk, Source Serif 4, Manrope) are in `assets/fonts/` with their licences. The site loads no external resources. A browser downloads only the fonts the chosen design uses.
+- The first version (v0) follows the layout of the Newman Lab site at Stanford (<https://anlab.stanford.edu>). Later versions move away from it. The code and the animation are written for this site.
 
 ## Licence
 

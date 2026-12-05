@@ -17,11 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history and tags: the frozen versions are built from tags.
+          fetch-depth: 0
+          fetch-tags: true
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.0"
           bundler-cache: true
       - run: bundle exec jekyll build --config _config.yml,_config.test.yml
+        env:
+          JEKYLL_ENV: production
+      - name: Build frozen versions
+        run: scripts/build-frozen.sh /lab-website-test
         env:
           JEKYLL_ENV: production
       - uses: peaceiris/actions-gh-pages@v4

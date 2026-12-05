@@ -1,0 +1,51 @@
+---
+layout: default
+---
+{% include pagehead.html %}
+{%- assign designs = site.data.designs -%}
+<section class="bl-section">
+  <div class="bl-wrap">
+    {%- unless site.design_lab %}
+    <p>This page is part of the test site.</p>
+    {%- else %}
+    <h2 class="bl-h2 bl-versions-heading">Frozen</h2>
+    <div class="bl-versions">
+      {%- for f in designs.frozen %}
+      {%- capture href %}{{ '/' | relative_url }}{{ f.tag }}/{% endcapture %}
+      <article class="bl-version">
+        <a class="bl-version-shot" href="{{ href }}"><iframe src="{{ href }}?df_scene=0" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></a>
+        <h3 class="bl-version-name">{{ f.name }}</h3>
+        <p class="bl-version-note">{{ f.note }} Frozen {{ f.date | date: "%-d %B %Y" }}.</p>
+        <p class="bl-version-links"><a href="{{ href }}">Open</a></p>
+      </article>
+      {%- endfor %}
+    </div>
+    <h2 class="bl-h2 bl-versions-heading">Live</h2>
+    <div class="bl-versions">
+      {%- for v in designs.versions %}
+      {%- capture href %}{{ '/' | relative_url }}?v={{ v.key }}{% endcapture %}
+      <article class="bl-version" id="{{ v.key }}">
+        <a class="bl-version-shot" href="{{ href }}"><iframe src="{{ href }}&lab=0&df_scene=molecules" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></a>
+        <h3 class="bl-version-name">{{ v.name }}{% if v.key == designs.default %} (current default){% endif %}</h3>
+        <p class="bl-version-note">{{ v.note }}</p>
+        <p class="bl-version-links"><a href="{{ href }}">Open</a></p>
+      </article>
+      {%- endfor %}
+    </div>
+    {%- endunless %}
+  </div>
+</section>
+<script>
+// Scale each preview to the width of its card.
+(function () {
+  function fit() {
+    var shots = document.querySelectorAll('.bl-version-shot');
+    for (var i = 0; i < shots.length; i++) {
+      var f = shots[i].querySelector('iframe');
+      if (f) f.style.transform = 'scale(' + (shots[i].clientWidth / 1360) + ')';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>

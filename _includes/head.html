@@ -11,10 +11,14 @@
 <meta property="og:description" content="{{ page_desc | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
-<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
 <link rel="icon" href="{{ '/assets/img/logos/favicon.ico' | relative_url }}" sizes="any">
 <link rel="icon" href="{{ '/assets/img/logos/favicon-32.png' | relative_url }}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ '/assets/img/logos/apple-touch-icon.png' | relative_url }}">
-<link rel="preload" href="{{ '/assets/fonts/inter-latin-300-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- if site.design_lab %}
+{%- comment %} Test site only: the design tool. It sets the design switches on <html> before the page paints. {% endcomment %}
+<script>window.BL_DESIGNS = {{ site.data.designs | jsonify }}; window.BL_BASE = "{{ site.baseurl }}";</script>
+<script src="{{ '/assets/js/designlab.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<link rel="stylesheet" href="{{ '/assets/css/designlab.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{%- endif %}
 <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">

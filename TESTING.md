@@ -5,15 +5,46 @@ A sandbox for the BiSECt Lab website. Try changes here before they go to the rea
 - Test site: <https://arvinthshanmugam.com/lab-website-test/>
 - Real site: <https://bisect-group.github.io> (repo `bisect-group/bisect-group.github.io`)
 
-## How it differs from the real site
+## Design tool
 
-Only three things:
+Every page of the test site has a **Design** button at the bottom right. It opens a panel with one group of buttons per design switch. Each click changes the page at once.
 
-1. `_config.test.yml` sets the test address and `test_site: true`.
-2. `.github/workflows/deploy.yml` builds with that extra config file.
+- **Version** picks a saved combination. The line under it says when you have changed something.
+- **Reset** goes back to the chosen version.
+- **Copy link** copies an address that opens the site with exactly the current switches. Send it to anyone.
+- **Save** keeps the current switches under a name, in this browser only.
+- **Copy settings** copies a block to paste under `versions` in `_data/designs.yml`. That makes the version permanent and visible to everyone.
+
+The choice follows you from page to page and is remembered in the browser.
+
+Addresses:
+
+- `?v=v1-claude` opens a named version.
+- `?d=hero.stage_shape.dish` sets single switches.
+- `?lab=0` hides the panel.
+
+## Versions
+
+<https://arvinthshanmugam.com/lab-website-test/versions/> shows every version side by side.
+
+- **Live versions** are entries under `versions` in `_data/designs.yml`. They always show today's content and code.
+- **Frozen versions** are exact copies of the whole site at one moment. They never change.
+
+To freeze the site as it is now, for example as `v2`:
+
+```bash
+git tag -a v2 -m "v2: short description"
+git push origin v2
+```
+
+Then add an entry under `frozen` in `_data/designs.yml` and push. The deploy builds each frozen tag from its own files (`scripts/build-frozen.sh`) and serves it at `/lab-website-test/<tag>/`.
+
+## How the test copy differs from the real site
+
+1. `_config.test.yml` sets the test address, `test_site: true` and `design_lab: true`.
+2. `.github/workflows/deploy.yml` builds with that extra config file and builds the frozen versions.
 3. When `test_site` is true, the pages carry a "test copy" strip and tell search engines not to index them.
-
-Everything else is the lab site as is, with the same history.
+4. When `design_lab` is true, the pages load the design tool (`assets/js/designlab.js`, `assets/css/designlab.css`) and the Versions page works.
 
 ## Everyday use
 
@@ -24,6 +55,13 @@ git add -A && git commit -m "Describe the change"
 git push                       # the test site rebuilds in about a minute
 ```
 
+To preview on this Mac before pushing:
+
+```bash
+export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
+bundle exec jekyll serve --config _config.yml,_config.test.yml
+```
+
 ## Pull in new changes from the real site
 
 ```bash
@@ -32,7 +70,9 @@ git merge upstream/main
 git push
 ```
 
-## Send a finished change to the real site
+## Send a finished design to the real site
+
+Set `default` in `_data/designs.yml` to the chosen version. Then:
 
 ```bash
 git fetch upstream
@@ -41,4 +81,4 @@ git cherry-pick <commit>       # the commits to promote, not the test setup comm
 git push upstream my-change    # then open a pull request on bisect-group
 ```
 
-Keep `_config.test.yml`, `TESTING.md` and the workflow change out of what goes to the real site.
+Keep these out of what goes to the real site: `_config.test.yml`, `TESTING.md`, the workflow changes, `_pages/versions.md`, and `scripts/build-frozen.sh`. The design tool files can go along: without `design_lab` they are never loaded.

@@ -3,18 +3,20 @@ layout: default
 ---
 {%- assign areas = site.data.research.areas -%}
 <section class="bl-hero" data-dotfield-root>
-  <div class="bl-wrap bl-hero-inner">
-    <h1 class="bl-logo"><span class="bl-logo-a">BiSECt</span><span class="bl-logo-b">LAB</span></h1>
-    <p class="bl-tagline">{% for line in page.tagline %}{{ line }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</p>
-  </div>
   <div class="bl-hero-figure">
     <canvas class="bl-field" data-dotfield="hero" role="img" aria-label="A field of dots that lights up in turn as a molecule, a reaction, a network, a process and a population: the five scales the lab works at."></canvas>
+  </div>
+  <div class="bl-hero-lockup">
+    <h1 class="bl-logo"><span class="bl-logo-a" data-dotfield-mask>BiSECt</span> <span class="bl-logo-b" data-dotfield-mask>Lab</span> <span class="bl-logo-full"><b>Bi</b>o<b>S</b>ystems <b>E</b>ngineering and <b>C</b>on<b>t</b>rol Lab</span></h1>
+    <p class="bl-tagline" data-dotfield-mask>{% for line in page.tagline %}<span>{{ line }}</span> {% endfor %}</p>
+  </div>
+  <div class="bl-hero-scales">
     <div class="bl-scales" role="group" aria-label="Scales the lab works at">
       {%- for a in areas %}
       <button type="button" data-dotfield-tab="{{ a.key }}" data-caption="{{ a.line | escape }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ a.label }}</button>
       {%- endfor %}
     </div>
-    <p class="bl-scale-line" data-dotfield-caption>{{ areas[0].line }}</p>
+    <p class="bl-scale-line" data-dotfield-caption data-opening="BioSystems Engineering and Control Lab">{{ areas[0].line }}</p>
   </div>
 </section>
 
@@ -38,10 +40,12 @@ layout: default
 <section class="bl-section" id="areas">
   <div class="bl-wrap">
     <p class="bl-eyebrow">Research Areas</p>
+    <div class="bl-areas">
     {%- for a in areas %}
     {%- assign projects = site.data.research.cards | where: "area", a.key -%}
     <article class="bl-area" data-dotfield-replay>
       <div class="bl-area-text">
+        <p class="bl-area-kicker"><span>0{{ forloop.index }}</span>{{ a.label }}</p>
         <h2 class="bl-h2">{{ a.title }}</h2>
         <p>{{ a.summary }}</p>
         {%- if projects.size > 0 %}
@@ -56,6 +60,7 @@ layout: default
       </div>
     </article>
     {%- endfor %}
+    </div>
     <p class="bl-more"><a href="{{ '/research/' | relative_url }}">All research &gt;&gt;</a></p>
   </div>
 </section>

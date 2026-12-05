@@ -1,5 +1,7 @@
+{%- assign designs = site.data.designs -%}
+{%- assign dv = designs.versions | where: "key", designs.default | first -%}
 <!DOCTYPE html>
-<html lang="{{ site.lang }}">
+<html lang="{{ site.lang }}"{% for k in designs.knobs %} data-{{ k.key }}="{{ dv.set[k.key] | default: k.options[0].key }}"{% endfor %}>
 <head>
   {% include head.html %}
 </head>
