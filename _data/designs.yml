@@ -83,7 +83,7 @@ knobs:
     label: Research areas
     options:
       - {key: rows, label: "Rows"}
-      - {key: grid, label: "Five columns"}
+      - {key: grid, label: "Columns"}
   - key: portraits
     label: Portraits
     options:

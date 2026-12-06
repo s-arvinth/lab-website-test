@@ -3,19 +3,20 @@ layout: default
 ---
 {% include pagehead.html %}
 {%- assign areas = site.data.research.areas -%}
-{%- assign cards = site.data.research.cards -%}
+{%- assign cards = site.data.research.cards | where_exp: "c", "c.archived != true" -%}
 <section class="bl-section">
   <div class="bl-wrap">
     {%- comment %}
-      Each area is a row (or a column, with the "Five columns" design switch),
-      followed by its further text, sub-problems and projects.
+      Each area is a row (or a column, with the "Columns" design switch),
+      followed by its further text, sub-problems, topics and projects.
+      An area with two scenes shows both animations.
     {% endcomment %}
     <div class="bl-areas bl-areas-full">
     {%- for a in areas %}
     {%- assign projects = cards | where: "area", a.key -%}
-    <article class="bl-area" id="{{ a.key }}" data-dotfield-replay>
+    <article class="bl-area{% if a.scenes.size > 1 %} bl-area-wide{% endif %}" id="{{ a.key }}" data-dotfield-replay>
       <div class="bl-area-text">
-        <p class="bl-area-kicker"><span>0{{ forloop.index }}</span>{{ a.label }}</p>
+        <p class="bl-area-kicker"><span>0{{ forloop.index }}</span>{% for sc in a.scenes %}{{ sc.label }}{% unless forloop.last %} and {% endunless %}{% endfor %}</p>
         <h2 class="bl-h2">{{ a.title }}</h2>
         <p>{{ a.summary }}</p>
         {%- if projects.size > 0 %}
@@ -25,27 +26,34 @@ layout: default
         {%- endif %}
       </div>
       <div class="bl-area-glyph">
-        <canvas class="bl-field" data-dotfield="glyph" data-scene="{{ a.key }}" aria-hidden="true"></canvas>
-        <span class="bl-area-label">{{ a.label }}</span>
+        {%- for sc in a.scenes %}
+        <div class="bl-glyph">
+          <canvas class="bl-field" data-dotfield="glyph" data-scene="{{ sc.key }}" aria-hidden="true"></canvas>
+          <span class="bl-area-label">{{ sc.label }}</span>
+        </div>
+        {%- endfor %}
       </div>
     </article>
-    {%- if a.detail or a.parts or projects.size > 0 %}
+    {%- if a.detail or a.parts or a.topics or projects.size > 0 %}
     <div class="bl-area-more">
       <p class="bl-area-more-title" aria-hidden="true">{{ a.title }}</p>
       {%- for d in a.detail %}
       <p>{{ d }}</p>
       {%- endfor %}
       {%- if a.parts %}
-      {%- if a.parts_intro %}<p class="bl-parts-intro">{{ a.parts_intro }}</p>{% endif %}
-      <div class="bl-parts{% if a.parts_intro %} bl-parts-numbered{% endif %}">
-        {%- for part in a.parts %}
-        <section class="bl-part">
-          <h3 class="bl-part-title">{{ part.title }}</h3>
-          <p>{{ part.text }}</p>
-        </section>
-        {%- endfor %}
-      </div>
+      {% include research_parts.html parts=a.parts intro=a.parts_intro tag="h3" %}
       {%- endif %}
+      {%- for t in a.topics %}
+      <section class="bl-topic">
+        <h3 class="bl-topic-title">{{ t.title }}</h3>
+        {%- for d in t.text %}
+        <p>{{ d }}</p>
+        {%- endfor %}
+        {%- if t.parts %}
+        {% include research_parts.html parts=t.parts intro=t.parts_intro tag="h4" %}
+        {%- endif %}
+      </section>
+      {%- endfor %}
       {%- if projects.size > 0 %}
       <div class="bl-projects">
         {%- for c in projects %}

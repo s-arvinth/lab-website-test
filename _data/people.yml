@@ -21,6 +21,24 @@
 
 # ---------------------------------------------------------------- postdoctoral researchers and research scientists
 
+- name: Prerna Bhalla
+  category: postdoc
+  role: Research scientist
+  program: Project staff, Wadhwani School of Data Science and AI
+  joined: 2024
+  photo: null
+  bio: >-
+    Prerna Bhalla is a Project Scientist with a PhD in Biotechnology. Her research focuses on computational disease modeling, particularly in cancer and metabolic disorders, using genome-scale metabolic modeling, compartmental mathematical models, and machine learning approaches.
+  topics:
+    - Genome-scale metabolic modelling and context-specific metabolic reconstruction
+    - Host–microbe metabolic interactions
+    - Metabolic disorders and ROS-mediated metabolic reprogramming
+    - Compartmental modeling and machine learning applications in cancer
+  links:
+    email: prernabhalla89@gmail.com
+    orcid: https://orcid.org/0009-0000-3861-3660
+    linkedin: https://www.linkedin.com/in/dr-prerna-bhalla-b5b21a62/
+
 - name: Gunjan Chorasiya
   category: postdoc
   role: Postdoctoral researcher
@@ -84,24 +102,6 @@
   links:
     email: dholey.moumita5@gmail.com
   todo: "She sent a CV, not the form. Bio and topics written from the CV; ask her to confirm. Phone number in the CV left out."
-
-- name: Prerna Bhalla
-  category: postdoc
-  role: Research scientist
-  program: Project staff, Wadhwani School of Data Science and AI
-  joined: 2024
-  photo: null
-  bio: >-
-    Prerna Bhalla is a Project Scientist with a PhD in Biotechnology. Her research focuses on computational disease modeling, particularly in cancer and metabolic disorders, using genome-scale metabolic modeling, compartmental mathematical models, and machine learning approaches.
-  topics:
-    - Genome-scale metabolic modelling and context-specific metabolic reconstruction
-    - Host–microbe metabolic interactions
-    - Metabolic disorders and ROS-mediated metabolic reprogramming
-    - Compartmental modeling and machine learning applications in cancer
-  links:
-    email: prernabhalla89@gmail.com
-    orcid: https://orcid.org/0009-0000-3861-3660
-    linkedin: https://www.linkedin.com/in/dr-prerna-bhalla-b5b21a62/
 
 # ---------------------------------------------------------------- PhD students
 

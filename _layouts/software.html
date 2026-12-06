@@ -4,7 +4,8 @@ layout: default
 {% include pagehead.html %}
 <section class="bl-section">
   <div class="bl-wrap">
-    {%- for c in site.data.research.cards %}
+    {%- assign cards = site.data.research.cards | where_exp: "c", "c.archived != true" -%}
+    {%- for c in cards %}
     {%- assign has_code = false -%}
     {%- for l in c.links %}{% assign lab = l.label | downcase %}{% if lab contains "code" %}{% assign has_code = true %}{% endif %}{% endfor -%}
     {%- if has_code %}

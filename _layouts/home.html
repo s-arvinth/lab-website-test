@@ -12,11 +12,13 @@ layout: default
   </div>
   <div class="bl-hero-scales">
     <div class="bl-scales" role="group" aria-label="Scales the lab works at">
-      {%- for a in areas %}
-      <button type="button" data-dotfield-tab="{{ a.key }}" data-caption="{{ a.line | escape }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ a.label }}</button>
-      {%- endfor %}
+      {%- assign pressed = "true" -%}
+      {%- for a in areas %}{% for sc in a.scenes %}
+      <button type="button" data-dotfield-tab="{{ sc.key }}" data-caption="{{ sc.line | default: a.title | escape }}" aria-pressed="{{ pressed }}">{{ sc.label }}</button>
+      {%- assign pressed = "false" -%}
+      {%- endfor %}{% endfor %}
     </div>
-    <p class="bl-scale-line" data-dotfield-caption data-opening="BioSystems Engineering and Control Lab">{{ areas[0].line }}</p>
+    <p class="bl-scale-line" data-dotfield-caption data-opening="BioSystems Engineering and Control Lab">{{ areas[0].scenes[0].line | default: areas[0].title }}</p>
   </div>
 </section>
 

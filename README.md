@@ -15,16 +15,18 @@ Source of <https://bisect-group.github.io>. Jekyll site with a custom theme.
 
 Research fields:
 
-- `areas`: the five research areas, one for each scene of the home page animation. Each has a `key`, a one-word `label`, a `line` (the area's name, shown under the animation), a `title`, and a `summary`. `detail` holds further paragraphs. `parts` lists the sub-problems, each with a `title` and `text`; `parts_intro` is a line shown above them, and it also numbers them. The home page animation and the Research page are built from this list.
-- The wording of the areas, of the Research page introduction, and of "Our Research" on the home page comes from Nirav's research statement. Keep it word for word.
-- `cards`: a list of projects with `title`, `tag`, `summary`, and `links` (each link has `label` and `url`). `area` attaches a project to a research area by its `key`. A project with no `area` appears under "More from the lab".
+- `areas`: the research areas. Each has a `key`, a `title`, a `summary`, and `scenes`: the scenes of the home page animation that belong to it. A scene has a `key`, a one-word `label` (the tab under the animation), and optionally a `line` (shown while it plays; the area's title when left out). An area with two scenes shows both animations on the Research page.
+- `detail` holds further paragraphs. `parts` lists the sub-problems, each with a `title` and `text`; `parts_intro` is a line shown above them, and it also numbers them. `topics` lists larger pieces of an area, each with a `title`, `text` (paragraphs), and its own `parts`.
+- `archived`: areas taken off the site and kept for later. Nothing shows them.
+- The wording of the areas, of the Research page introduction, and of "Our Research" on the home page comes from Nirav's research statement. Keep it word for word. Two exceptions are marked in the file: the title of the process control area and the summary of the public health area.
+- `cards`: a list of projects with `title`, `tag`, `summary`, and `links` (each link has `label` and `url`). `area` attaches a project to a research area by its `key`. A project with no `area` appears under "More from the lab". `archived: true` hides a project.
 - The Software page lists every project that has a link whose label contains "code".
 
 People fields:
 
 - `name`, `role` (separate several roles with `;`)
 - `lead: true` for the head of the lab
-- `category`: the group the member is listed under. The groups and their order are in `_data/people_groups.yml` (postdoc, phd, ms, mtech, dual, associate, alumni). Research scientists are listed with the postdoctoral researchers, and research fellows with the project associates..
+- `category`: the group the member is listed under. The groups and their order are in `_data/people_groups.yml` (postdoc, phd, associate, ms, mtech, dual, alumni). Research scientists are listed with the postdoctoral researchers, and research fellows with the project associates..
 - `program`, `joined` (year), `guides`: shown in small text under the role
 - `degree`, `now`: for alumni, the degree completed and the current position
 - `photo`: path such as `assets/img/people/name.webp`, or `null` to show an initial. Use a square photo with no location data in it.
@@ -53,7 +55,7 @@ The design tool, the Versions page, and the frozen copies exist only on the test
 
 ## The dot animation
 
-`assets/js/dotfield.js` draws the field of dots on the home page. It has five scenes, one for each research area: `molecules`, `reactions`, `networks`, `processes`, and `populations`. The scene keys must match the `key` values in `_data/research.yml`. An optional opening scene, `title`, writes the lab name in dots.
+`assets/js/dotfield.js` draws the field of dots on the home page. It has five scenes: `molecules`, `reactions`, `networks`, `processes`, and `populations`. Each research area in `_data/research.yml` names the scenes that belong to it. An optional opening scene, `title`, writes the lab name in dots.
 
 - `<canvas data-dotfield="hero">` loops through all scenes. The buttons under it jump to a scene.
 - `<canvas data-dotfield="glyph" data-scene="networks">` plays one scene once and holds its last frame.

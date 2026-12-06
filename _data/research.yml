@@ -6,18 +6,22 @@
 # few opening connectives are removed, and plain slips are corrected.
 # Keep to that wording when editing; do not paraphrase.
 #
-#   key      must match a scene in assets/js/dotfield.js
-#   label    one word, shown on the tabs under the home page animation
-#   line     shown under the tabs while that scene plays (the area's name)
+#   key      used for links to the area on the Research page
 #   title    heading of the research area
+#   scenes   the scenes of the home page animation that belong to the area.
+#            Each has a `key` (a scene in assets/js/dotfield.js), a one-word
+#            `label` for the tab under the animation, and optionally a `line`
+#            shown while it plays (the area's title when left out).
 #   summary  the paragraph beside the animation of that area
 #   detail   further paragraphs, shown under it
 #   parts_intro, parts   the sub-problems of the area, each with a title and text
+#   topics   larger pieces of an area, each with a title, text and its own parts
 areas:
-  - key: molecules
-    label: Molecules
-    line: AI for Drug Discovery
+  - key: drug-discovery
     title: AI for Drug Discovery
+    scenes:
+      - {key: molecules, label: Molecules, line: "AI for Drug Discovery: de-novo generation of molecules"}
+      - {key: reactions, label: Reactions, line: "AI for Drug Discovery: synthesis pathway design"}
     summary: >-
       Drug discovery is a time and resource-consuming process.
       Artificial intelligence tools can be useful for reducing costs and improving the pace of drug discovery and development.
@@ -47,30 +51,10 @@ areas:
           In the future, it is proposed to create a framework based on artificial intelligence (AI) and first principles modeling
           that uses the incredible wealth of different biochemical modalities (sequences, 3D structures, pathway networks) to optimize the current process of pathway design.
 
-  - key: reactions
-    label: Reactions
-    line: Sparse Model Identification of Reaction Networks from Noisy Data
-    title: Sparse Model Identification of Reaction Networks from Noisy Data
-    summary: >-
-      In traditional model identification approaches, hypotheses for reaction topology (stoichiometry) and kinetic model structures are proposed using the knowledge of domain experts to fit experimental data.
-      In contrast to these methods, “sparse identification of nonlinear dynamics (SINDy)”, data-driven algorithms, use sparse optimization techniques and a dictionary of polynomials to identify dynamical systems from data.
-    detail:
-      - >-
-        However, due to the structural properties of reaction networks such as differential-algebraic systems and rational reaction-rate functions,
-        the SINDy approaches cannot be straightforwardly extended to reaction networks.
-        Recently, we developed an approach, SINDy-CRN, that can identify the algebraic equations between concentration data by ideas borrowed from the model identification using steady-state data.
-        Then, a suitable subset of concentration measurements and a dictionary of polynomials are identified to apply the SINDy algorithm from noise-free data.
-      - >-
-        Currently, we are investigating an extension of the SINDy-CRN to handle noisy data.
-        In contrast to the SINDy algorithm, the SINDy-CRN uses only a subset of independent concentration time series for generating a dictionary of candidate nonlinear functions.
-        Hence, the resulting identified models of a CRN are functions of only the independent concentration variables.
-        Finding physically (or biologically) interpretable reaction kinetics from the identified models will be investigated in the future.
-        Furthermore, we are also investigating the extension of SINDy-CRN to identify a general class of differential-algebraic systems from time series data.
-
-  - key: networks
-    label: Networks
-    line: Construction and Analysis of Genome-scale Metabolic Models using Omics Data
+  - key: metabolic-models
     title: Construction and Analysis of Genome-scale Metabolic Models using Omics Data
+    scenes:
+      - {key: networks, label: Networks}
     summary: >-
       Models of metabolic reaction networks are invaluable tools for understanding biological systems, both healthy and diseased,
       by capturing the interplay of enzyme-catalyzed, spontaneous, and transport reactions under diverse environmental conditions.
@@ -103,10 +87,12 @@ areas:
           It is proposed to develop a pipeline using biological domain-specific LLMs for retrieving context-specific literature and then,
           recognize different biological named entities (NE) (such as metabolites, proteins (enzymes), and genes) and extract relationships (RE) between them using biomedical LLMs.
 
-  - key: processes
-    label: Processes
-    line: Model Maintenance, Monitoring, and Control of (Bio-)chemical Reaction Systems from Data
-    title: Model Maintenance, Monitoring, and Control of (Bio-)chemical Reaction Systems from Data
+  - key: process-control
+    # The statement's own title is "Model Maintenance, Monitoring, and Control of
+    # (Bio-)chemical Reaction Systems from Data". Arvinth asked for a shorter one.
+    title: Data-driven Monitoring and Control of Bioprocesses
+    scenes:
+      - {key: processes, label: Processes}
     summary: >-
       Monitoring and control of reaction systems is essential for maintaining the (near) optimal performance of the processes.
       The advances in online (in-situ) spectroscopical techniques have made it possible to monitor these processes indirectly in real time.
@@ -129,42 +115,66 @@ areas:
           We demonstrated a data-driven model predictive controller of nanoparticle synthesis in microreactors using UV spectroscopy.
           We are also investigating model predictive control for combining extracellular and intracellular processes to get a better product yield and grade change during the process.
 
-  - key: populations
-    label: Populations
-    line: Modeling-based Prevention and Control of HPV Infection and Cervical Cancer for India
-    title: Modeling-based Prevention and Control of Human Papillomavirus (HPV) Infection and Cervical Cancer for India
+  - key: public-health
+    title: Public Health Modeling
+    scenes:
+      - {key: populations, label: Populations}
+    # DRAFT: this summary is not from the statement, which has no general
+    # paragraph on public health. It is put together from its phrases.
     summary: >-
-      Cervical cancer is one of the major causes of death due to cancer in India.
-      The recurrent HPV infection over the years leads to cervical cancer in women in India.
-      Hence, prevention and control of HPV can help in eliminating cervical cancer in the long run.
+      We develop mathematical and machine learning models of epidemiological processes
+      by assimilating epidemiological data, health records and other population data.
+      The models are used to understand how a disease spreads and to compare intervention strategies,
+      in collaboration with clinicians, health professionals, and policymakers.
+    # One topic for each disease or programme. Add more here.
+    topics:
+      - title: Prevention and Control of Human Papillomavirus (HPV) Infection and Cervical Cancer for India
+        text:
+          - >-
+            Cervical cancer is one of the major causes of death due to cancer in India. The recurrent HPV infection over the years leads to cervical cancer in women in India. Hence, prevention and control of HPV can help in eliminating cervical cancer in the long run.
+          - >-
+            Proactive screening and timely treatment of HPV infection and precancerous cervical infections can help in reducing HPV burden and cervical cancer cases. Hence, active screening plays an important role in not only understanding HPV spread and dynamics but also reducing cervical cancer cases. Therefore, the screening-treatment-vaccination (STV) approach should be taken for the prevention and control of HPV infection and cervical cancer in India. The main aim of this working group on HPV and cervical cancer prevention is to develop mathematical high-fidelity and interpretable models for understanding the landscape of HPV spread and trends in India by assimilating epidemiological and other population meta-data.
+        parts:
+          - title: Compartmental model
+            text: >-
+              In collaboration with Prof. Ganesh Ramakrishnan of the National Disease Modelling Consortium, IIT Bombay,
+              we are working on developing a compartmental model for incorporating screening and vaccinations as manipulated variables.
+          - title: Predicting HPV prevalence and cervical cancer burden
+            text: >-
+              One of the major challenges in developing high-fidelity compartmental models is the unavailability of HPV prevalence and recovery data.
+              Currently, we are working on developing models to predict HPV prevalence and cervical cancer burden in India and different states using machine learning techniques.
+          - title: Optimal intervention planning
+            text: >-
+              Scenario-based simulations of epidemiological processes using mathematical models are typically performed to understand the impact of different intervention strategies.
+              However, it is difficult to incorporate different resources and cost constraints in such scenario-based simulation studies.
+              In the future, it is proposed to develop a sequential decision-making framework for investigating the effect of screening, vaccinations, and treatment
+              in the reduction of HPV transmission and cervical cancer cases over the years.
+              The main idea here is to develop optimal or near-optimal time-varying intervention strategies such as screening methods, vaccination doses (single/double), vaccine types,
+              and different treatments to lead to cervical cancer elimination in India under different constraints such as economic and resources to help policymakers.
+
+# Taken off the Research page on 6 Dec 2026 and kept here. Nothing shows it.
+archived:
+  - key: sparse-identification
+    title: Sparse Model Identification of Reaction Networks from Noisy Data
+    summary: >-
+      In traditional model identification approaches, hypotheses for reaction topology (stoichiometry) and kinetic model structures are proposed using the knowledge of domain experts to fit experimental data.
+      In contrast to these methods, “sparse identification of nonlinear dynamics (SINDy)”, data-driven algorithms, use sparse optimization techniques and a dictionary of polynomials to identify dynamical systems from data.
     detail:
       - >-
-        Proactive screening and timely treatment of HPV infection and precancerous cervical infections can help in reducing HPV burden and cervical cancer cases.
-        Hence, active screening plays an important role in not only understanding HPV spread and dynamics but also reducing cervical cancer cases.
-        Therefore, the screening-treatment-vaccination (STV) approach should be taken for the prevention and control of HPV infection and cervical cancer in India.
-        The main aim of this working group on HPV and cervical cancer prevention is to develop mathematical high-fidelity and interpretable models
-        for understanding the landscape of HPV spread and trends in India by assimilating epidemiological and other population meta-data.
-    parts:
-      - title: Compartmental model
-        text: >-
-          In collaboration with Prof. Ganesh Ramakrishnan of the National Disease Modelling Consortium, IIT Bombay,
-          we are working on developing a compartmental model for incorporating screening and vaccinations as manipulated variables.
-      - title: Predicting HPV prevalence and cervical cancer burden
-        text: >-
-          One of the major challenges in developing high-fidelity compartmental models is the unavailability of HPV prevalence and recovery data.
-          Currently, we are working on developing models to predict HPV prevalence and cervical cancer burden in India and different states using machine learning techniques.
-      - title: Optimal intervention planning
-        text: >-
-          Scenario-based simulations of epidemiological processes using mathematical models are typically performed to understand the impact of different intervention strategies.
-          However, it is difficult to incorporate different resources and cost constraints in such scenario-based simulation studies.
-          In the future, it is proposed to develop a sequential decision-making framework for investigating the effect of screening, vaccinations, and treatment
-          in the reduction of HPV transmission and cervical cancer cases over the years.
-          The main idea here is to develop optimal or near-optimal time-varying intervention strategies such as screening methods, vaccination doses (single/double), vaccine types,
-          and different treatments to lead to cervical cancer elimination in India under different constraints such as economic and resources to help policymakers.
+        However, due to the structural properties of reaction networks such as differential-algebraic systems and rational reaction-rate functions,
+        the SINDy approaches cannot be straightforwardly extended to reaction networks.
+        Recently, we developed an approach, SINDy-CRN, that can identify the algebraic equations between concentration data by ideas borrowed from the model identification using steady-state data.
+        Then, a suitable subset of concentration measurements and a dictionary of polynomials are identified to apply the SINDy algorithm from noise-free data.
+      - >-
+        Currently, we are investigating an extension of the SINDy-CRN to handle noisy data.
+        In contrast to the SINDy algorithm, the SINDy-CRN uses only a subset of independent concentration time series for generating a dictionary of candidate nonlinear functions.
+        Hence, the resulting identified models of a CRN are functions of only the independent concentration variables.
+        Finding physically (or biologically) interpretable reaction kinetics from the identified models will be investigated in the future.
+        Furthermore, we are also investigating the extension of SINDy-CRN to identify a general class of differential-algebraic systems from time series data.
 
 cards:
   - title: Leak-CURBER
-    area: molecules
+    area: drug-discovery
     tag: "NeurIPS 2026 · Benchmark"
     summary: >-
       Leak-CURBER is a benchmark for enzymatic reaction tasks with leakage-aware data splits.
@@ -174,7 +184,7 @@ cards:
       - {label: Code, url: "https://github.com/bisect-group/Leak-CURBER"}
     # TODO: Replace summary with the paper abstract wording if Nirav prefers.
   - title: SPECTRA
-    area: networks
+    area: metabolic-models
     tag: "Metabolic modelling · bioRxiv 2026"
     summary: >-
       SPECTRA reconstructs metabolic models from multi-omics data at many scales.
@@ -184,7 +194,7 @@ cards:
       - {label: Python code, url: "https://github.com/bisect-group/spectra-cobra"}
       - {label: Docs, url: "https://spectra-cobra.readthedocs.io"}
   - title: ThermOptCOBRA
-    area: networks
+    area: metabolic-models
     tag: "Metabolic modelling · iScience 2025"
     summary: >-
       ThermOptCOBRA finds and removes thermodynamically infeasible cycles in genome-scale metabolic models.
@@ -194,7 +204,7 @@ cards:
       - {label: MATLAB code, url: "https://github.com/bisect-group/Protocol_ThermOptCOBRA"}
       - {label: Python code, url: "https://github.com/bisect-group/thermoptcobrapy"}
   - title: NovoMolGen
-    area: molecules
+    area: drug-discovery
     tag: "Molecule generation · arXiv 2025"
     summary: >-
       NovoMolGen is a family of transformer foundation models pretrained on 1.5 billion molecules for de novo molecule generation.
@@ -211,7 +221,7 @@ cards:
       - {label: Paper, url: "https://arxiv.org/abs/2511.08029"}
       - {label: Code, url: "https://github.com/bisect-group/BiCA"}
   - title: Functional groups for molecular property prediction
-    area: molecules
+    area: drug-discovery
     tag: "Cheminformatics · JCIM 2026"
     summary: >-
       FGMolProp predicts molecular properties from the functional groups in a molecule.
@@ -220,7 +230,8 @@ cards:
       - {label: Paper, url: "https://doi.org/10.1021/acs.jcim.5c02769"}
       - {label: Code, url: "https://github.com/bisect-group/fgmolprop"}
   - title: SINDy-CRN
-    area: reactions
+    # Archived with its research area on 6 Dec 2026: not shown on the site.
+    archived: true
     research_only: true
     tag: "Reaction network identification · CDC 2023"
     summary: >-
