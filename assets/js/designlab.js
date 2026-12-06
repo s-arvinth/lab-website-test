@@ -200,6 +200,9 @@
     head.appendChild(button('Close', function () { open(false); }, 'dl-close'));
     panel.appendChild(head);
 
+    // One line on how to use it
+    panel.appendChild(el('p', 'dl-intro', 'Click any option below and the page changes at once. Type and Colours are further down. Nothing here changes the real site.'));
+
     // Version
     var sec = el('div', 'dl-sec');
     sec.appendChild(el('div', 'dl-label', 'Version'));

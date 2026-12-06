@@ -39,7 +39,7 @@ Optional bib fields: `abbr`, `html` (project page), `pdf`, `doi`, `code`, `arxiv
 
 ## Design switches and versions
 
-The look of the site is set by switches: hero layout, how the dots behave behind the lab name, dot field outline, opening scene, type, colours, news layout, research layout, and portrait shape. `_data/designs.yml` lists every switch and its options, the named versions (each a combination of switch values), and which version is the default.
+The look of the site is set by switches: hero layout, how the dots behave next to the lab name and how strongly, dot field outline, opening scene, type, colours, news layout, research layout, and portrait shape. `_data/designs.yml` lists every switch and its options, the named versions (each a combination of switch values), and which version is the default.
 
 - The default version's switches are written onto `<html>` as `data-` attributes when the site is built. `assets/css/site.css` and `assets/js/dotfield.js` read them.
 - To change the site's design, change `default` in `_data/designs.yml`, or edit that version's `set`.
@@ -54,7 +54,7 @@ The design tool, the Versions page, and the frozen copies exist only on the test
 - `<canvas data-dotfield="hero">` loops through all scenes. The buttons under it jump to a scene.
 - `<canvas data-dotfield="glyph" data-scene="networks">` plays one scene once and holds its last frame.
 - Add `?df_scene=networks&df_t=3.5` to the home page URL to freeze the animation on one frame. `df_scene` takes a scene key, or 0 to 4 for the five research scenes.
-- Text laid over the hero changes the dots beneath it (fade, translucent, tint, shrink or empty box, set by the `behind` switch). Mark the element with `data-dotfield-mask`. Use `data-dotfield-mask="soft"` for small text: the dots always fade away under it.
+- Text laid over the hero changes the dots next to its letters: they fade, change colour, shrink, or leave an empty box (the `behind` switch), by an amount set with the `strength` switch. The effect follows the letter shapes. Mark the element with `data-dotfield-mask`. Use `data-dotfield-mask="soft"` for small text, under which dots always fade, and `data-dotfield-gain` to make thin lettering count as heavier. `?df_mask=1` shows the letter shapes the dots react to.
 - The animation stops for visitors who ask their system for reduced motion. They see each scene's finished frame.
 
 ## Build locally

@@ -13,18 +13,22 @@
  *   [data-dotfield-root] jump to a scene; their data-caption text is copied
  *   into the element marked data-dotfield-caption.
  *   Elements marked data-dotfield-mask that sit on top of the hero canvas
- *   clear the dots underneath them.
+ *   change the dots next to their letters (see data-behind below).
+ *   data-dotfield-mask="soft" is for small text: dots always fade under it.
+ *   data-dotfield-gain="2.5" makes thin lettering count as heavier.
  *
  * Design switches, read from attributes on <html>
  *   data-hero     side | band-center | band-left | band-below | band-inset | stage
  *   data-shape    lens | capsule | slab | dish        (lattice outline when not a band)
- *   data-behind   soft | faint | tint | small | clear (dots under text laid over the hero)
+ *   data-behind   soft | tint | small | clear         (dots under text laid over the hero)
+ *   data-strength light | medium | strong             (how far that treatment goes)
  *   data-opening  none | name                         (lab name written in dots first)
  *   data-palette  coral | teal | saffron | mono | night
  * Call BLDotfield.refresh() after changing them.
  *
  * Debug: add ?df_scene=networks&df_t=3.5 to the URL to freeze the hero on one
  * frame. df_scene also accepts 0-4 for the five science scenes.
+ * ?df_mask=1 draws the letter shapes the dots react to, to check they line up.
  */
 (function () {
   'use strict';
@@ -84,6 +88,7 @@
       hero: d.hero || 'side',
       shape: d.shape || 'lens',
       behind: d.behind || 'soft',
+      strength: d.strength || 'medium',
       opening: d.opening || 'none',
       palette: PALETTES[d.palette] ? d.palette : 'coral'
     };
@@ -100,8 +105,9 @@
     function full() { for (r = 0; r < rows; r++) span.push([0, cols - 1]); }
 
     if (kind === 'band') {
-      cols = opt.cols; rows = opt.rows || 15; or = 2; padX = 0.45; padY = 0.7;
-      oc = opt.align === 'right' ? cols - 28 : Math.floor((cols - 26) / 2);
+      // A short band (phones) keeps its two spare rows at the bottom, where the lab name sits.
+      cols = opt.cols; rows = opt.rows || 15; or = rows >= 15 ? 2 : 0; padX = 0.45; padY = 0.7;
+      oc = opt.align === 'right' ? cols - 27 : Math.floor((cols - 26) / 2);
       full();
     } else if (kind === 'slab') {
       cols = 28; rows = 11; oc = 1;
@@ -571,10 +577,11 @@
   // ------------------------------------------------------------------ scene 4: a process, measured and brought to its setpoint
 
   function sceneProcesses(L) {
-    // On a band the chart runs the full width (or, when the scenes sit to the
-    // right of the lab name, from just left of them); elsewhere it fits the scene area.
-    var X0 = L.kind !== 'band' ? L.oc + 1.0 : L.align === 'right' ? L.oc - 2 : 1.0;
-    var X1 = L.kind === 'band' ? L.maxX - 0.9 : L.oc + 24.6;
+    // On a band the chart runs the full width. When the scenes sit to the right
+    // of the lab name, and on every other outline, it keeps to the scene area.
+    var wide = L.kind === 'band' && L.align !== 'right';
+    var X0 = wide ? 1.0 : L.oc + 1.0;
+    var X1 = wide ? L.maxX - 0.9 : L.oc + 24.6;
     var K = (X1 - X0) / 23.6;
     var S1 = X0 + 4.6 * K, S2 = X0 + 14.6 * K;
     var Y0 = 7 + L.or, Y1 = 3 + L.or, Y2 = 5.4 + L.or;
@@ -697,7 +704,9 @@
   // ------------------------------------------------------------------ renderer
 
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var FEATHER = 1.7;   // how far, in pitches, the effect of overlaid text reaches past its edge
+  var qs = new URLSearchParams(window.location.search);
+  var REACH = 1.15;    // pitches: how near a letter a dot must be to react to it
+  var MASK_Q = 14;     // resolution of the letter mask, in pixels per pitch
 
   function Field(canvas, hero) {
     this.canvas = canvas;
@@ -723,7 +732,8 @@
         var target = w >= 1100 ? 30 : w >= 700 ? 26 : 0;
         opt.cols = Math.max(27, Math.min(84, target ? Math.round(w / target) : 27));
         opt.rows = w >= 700 ? 15 : 13;
-        opt.align = design.hero === 'band-inset' && opt.cols >= 40 ? 'right' : 'center';
+        // Same width as the container query in site.css that moves the name out of the band.
+        opt.align = design.hero === 'band-inset' && w >= 1100 ? 'right' : 'center';
       } else {
         kind = design.shape;
       }
@@ -761,37 +771,105 @@
     return true;
   };
 
-  // Text laid over the canvas (elements marked data-dotfield-mask) covers some
-  // dots. cover[i] is 1 for a dot right under the text and falls smoothly to 0
-  // a little way past its edge. hard[i] marks the dots inside the text's box.
-  // Small text is marked data-dotfield-mask="soft": the dots always fade away
-  // under it, whatever treatment the lab name has. That is veil[i].
+  // Text laid over the canvas (elements marked data-dotfield-mask) changes the
+  // dots near its letters. The letters are drawn into a small off-screen canvas
+  // exactly where the page shows them. For each dot, cover[i] is how much of
+  // the area within REACH of it is taken up by letters: 0 with no letter near,
+  // 1 where the dot sits among heavy strokes. So the effect follows the letter
+  // shapes and stops just outside them.
+  // Small text is marked data-dotfield-mask="soft" and gives veil[i] instead:
+  // dots always fade under it, whatever treatment the lab name has.
+  // hard[i] marks the dots inside the text's box, for the 'clear' treatment.
   Field.prototype.mask = function () {
-    var L = this.L, cover = new Float32Array(L.n), veil = new Float32Array(L.n), hard = new Uint8Array(L.n), list = [];
+    var L = this.L, n = L.n, i, e;
+    var cover = new Float32Array(n), veil = new Float32Array(n), hard = new Uint8Array(n), list = [];
     this.cover = cover;
     this.veil = veil;
     this.hard = hard;
     this.covered = list;
+    this.ink = null;
     if (!this.hero || !this.root) return;
     var box = this.canvas.getBoundingClientRect(), p = this.p, ox = this.ox, oy = this.oy;
-    var reach = (FEATHER + 0.5) * p;
-    var els = this.root.querySelectorAll('[data-dotfield-mask]');
-    for (var e = 0; e < els.length; e++) {
-      var r = els[e].getBoundingClientRect();
+    var els = this.root.querySelectorAll('[data-dotfield-mask]'), nearby = [];
+    for (e = 0; e < els.length; e++) {
+      var r = els[e].getBoundingClientRect(), reach = (REACH + 0.5) * p;
       if (!r.width || r.right < box.left - reach || r.left > box.right + reach || r.bottom < box.top - reach || r.top > box.bottom + reach) continue;
-      var x0 = (r.left - box.left - ox) / p, x1 = (r.right - box.left - ox) / p;
-      var y0 = (r.top - box.top - oy) / p, y1 = (r.bottom - box.top - oy) / p;
-      var into = els[e].getAttribute('data-dotfield-mask') === 'soft' ? veil : cover;
-      for (var i = 0; i < L.n; i++) {
-        var d = L.dots[i];
-        var dx = Math.max(x0 - d.x, 0, d.x - x1), dy = Math.max(y0 - d.y, 0, d.y - y1);
-        if (dx > FEATHER || dy > FEATHER) continue;
-        var c = 1 - ss(Math.sqrt(dx * dx + dy * dy) / FEATHER);
-        if (c > into[i]) into[i] = c;
+      nearby.push({
+        el: els[e], soft: els[e].getAttribute('data-dotfield-mask') === 'soft',
+        gain: parseFloat(els[e].getAttribute('data-dotfield-gain')) || 1,
+        x0: (r.left - box.left - ox) / p, x1: (r.right - box.left - ox) / p,
+        y0: (r.top - box.top - oy) / p, y1: (r.bottom - box.top - oy) / p
+      });
+    }
+    if (!nearby.length) return;
+
+    // Draw each letter where the browser put it: red for the lab name, green for small text.
+    var k = MASK_Q / p, W = Math.max(1, Math.ceil(this.w * k)), H = Math.max(1, Math.ceil(this.h * k));
+    var ink = document.createElement('canvas');
+    ink.width = W; ink.height = H;
+    var g = ink.getContext('2d', { willReadFrequently: true });
+    g.globalCompositeOperation = 'lighter';
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    var range = document.createRange();
+    nearby.forEach(function (item) {
+      var st = window.getComputedStyle(item.el);
+      g.font = st.fontStyle + ' ' + st.fontWeight + ' ' + (parseFloat(st.fontSize) * k) + 'px ' + st.fontFamily;
+      g.fillStyle = g.strokeStyle = item.soft ? '#00ff00' : '#ff0000';
+      g.lineWidth = (item.gain - 1) * 0.04 * parseFloat(st.fontSize) * k;
+      var upper = st.textTransform === 'uppercase';
+      var m = g.measureText('Hg'), up = m.fontBoundingBoxAscent || parseFloat(st.fontSize) * k * 0.8, down = m.fontBoundingBoxDescent || parseFloat(st.fontSize) * k * 0.2;
+      var walker = document.createTreeWalker(item.el, NodeFilter.SHOW_TEXT), node;
+      while ((node = walker.nextNode())) {
+        var text = node.nodeValue;
+        for (var c = 0; c < text.length; c++) {
+          if (/\s/.test(text[c])) continue;
+          range.setStart(node, c);
+          range.setEnd(node, c + 1);
+          var rc = range.getBoundingClientRect();
+          if (!rc.width) continue;
+          var baseline = rc.top + rc.height * up / (up + down), ch = upper ? text[c].toUpperCase() : text[c];
+          g.fillText(ch, (rc.left - box.left) * k, (baseline - box.top) * k);
+          // Thin lettering is drawn heavier here, so the dots give it as much room as bold lettering.
+          if (item.gain > 1) g.strokeText(ch, (rc.left - box.left) * k, (baseline - box.top) * k);
+        }
+      }
+    });
+    this.ink = ink;
+
+    // For each dot near the text, measure the share of letters within REACH.
+    var data = g.getImageData(0, 0, W, H).data, rr = REACH * MASK_Q, rr2 = rr * rr, span = Math.ceil(rr);
+    for (i = 0; i < n; i++) {
+      var d = L.dots[i], close = false;
+      for (e = 0; e < nearby.length; e++) {
+        var it = nearby[e];
+        var dx = Math.max(it.x0 - d.x, 0, d.x - it.x1), dy = Math.max(it.y0 - d.y, 0, d.y - it.y1);
+        if (dx < REACH + 0.1 && dy < REACH + 0.1) close = true;
         if (dx < 0.62 && dy < 0.3) hard[i] = 1;
       }
+      if (!close) continue;
+      var cx = Math.round((ox + d.x * p) * k), cy = Math.round((oy + d.y * p) * k);
+      // Letters right at the dot count fully, letters at the edge of its reach
+      // hardly at all. That is what makes the effect a gradient.
+      var red = 0, green = 0, count = 0;
+      for (var yy = -span; yy <= span; yy++) {
+        var py = cy + yy;
+        for (var xx = -span; xx <= span; xx++) {
+          var wgt = 1 - (xx * xx + yy * yy) / rr2;
+          if (wgt <= 0) continue;
+          count += wgt;
+          var px = cx + xx;
+          if (px < 0 || py < 0 || px >= W || py >= H) continue;
+          var at = (py * W + px) * 4;
+          red += wgt * data[at];
+          green += wgt * data[at + 1];
+        }
+      }
+      // Heavy lettering fills about a third of the area around a dot; small text far less.
+      cover[i] = clamp(red / (255 * count) / 0.3);
+      veil[i] = clamp(green / (255 * count) / 0.04);
+      if (cover[i] > 0.002 || veil[i] > 0.002 || hard[i]) list.push(i);
     }
-    for (var k = 0; k < L.n; k++) if (cover[k] > 0.002 || veil[k] > 0.002) list.push(k);
   };
 
   // Draw scene `si` at local time t. `env` (0..1) fades the whole scene in and out.
@@ -799,6 +877,7 @@
     if (!this.layout(design)) return;
     var ctx = this.ctx, L = this.L, f = this.frame, dots = L.dots, n = L.n, i;
     var cover = this.cover, veil = this.veil, hard = this.hard, covered = this.covered, behind = design.behind;
+    var strength = design.strength === 'light' ? 0.5 : design.strength === 'strong' ? 1 : 0.75;
     var P = PALETTES[design.palette];
     var scene = this.scenes[Math.min(si, this.scenes.length - 1)];
     var s = this.p * this.dpr;
@@ -816,24 +895,23 @@
     ctx.fillStyle = css(P.base, 1);
     ctx.beginPath();
     for (i = 0; i < n; i++) {
-      if (cover[i] > 0.002 || veil[i] > 0.002) continue;
+      if (cover[i] > 0.002 || veil[i] > 0.002 || hard[i]) continue;
       ctx.moveTo(dots[i].x + LIT_R, dots[i].y);
       ctx.arc(dots[i].x, dots[i].y, LIT_R, 0, TAU);
     }
     ctx.fill();
-    // Resting dots near or under the text, one at a time.
-    //   soft   fade almost away        faint  stay, but translucent
-    //   tint   change colour           small  shrink
-    //   clear  leave an empty box
+    // Resting dots near the letters, one at a time. The closer and heavier the
+    // letters, the further the treatment goes.
+    //   soft   fade            tint   change colour
+    //   small  shrink          clear  leave an empty box
     for (var q = 0; q < covered.length; q++) {
       i = covered[q];
-      var c = cover[i], alpha = 1, rad = LIT_R, colr = P.base;
+      var c = cover[i] * strength, alpha = 1, rad = LIT_R, colr = P.base;
       if (behind === 'clear') { if (hard[i]) continue; }
       else {
-        if (behind === 'faint') alpha = 1 - 0.4 * c;
-        else if (behind === 'tint') colr = mixc(P.base, P.glow, c);
-        else if (behind === 'small') rad = LIT_R * (1 - 0.62 * c);
-        else alpha = 1 - 0.9 * c;
+        if (behind === 'tint') colr = mixc(P.base, P.glow, c);
+        else if (behind === 'small') rad = LIT_R * (1 - 0.65 * c);
+        else alpha = 1 - 0.95 * c;
         alpha *= 1 - 0.9 * veil[i];
       }
       ctx.fillStyle = css(colr, alpha);
@@ -868,14 +946,12 @@
     for (i = 0; i < n; i++) {
       var a = f.amt[i] * env, r = LIT_R;
       if (a < 0.004) continue;
-      var cv = cover[i], vv = veil[i];
-      if (cv > 0.002 || vv > 0.002) {
+      var cv = cover[i] * strength, vv = veil[i];
+      if (cv > 0.002 || vv > 0.002 || hard[i]) {
         if (behind === 'clear') { if (hard[i]) continue; }
         else {
-          // 'faint' keeps a ghost of the scene's colour; the others let it go.
-          a *= behind === 'faint' ? 1 - 0.74 * cv : (1 - cv) * (1 - cv);
-          a *= (1 - vv) * (1 - vv);
-          if (behind === 'small') r = LIT_R * (1 - 0.62 * cv);
+          a *= (1 - 0.95 * cv) * (1 - 0.9 * vv);
+          if (behind === 'small') r = LIT_R * (1 - 0.65 * cv);
         }
         if (a < 0.004) continue;
       }
@@ -909,12 +985,18 @@
         ctx.fill();
       }
     }
+
+    if (this.ink && qs.has('df_mask')) {
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(this.ink, 0, 0, this.ink.width * this.p / MASK_Q, this.ink.height * this.p / MASK_Q);
+      ctx.globalAlpha = 1;
+    }
   };
 
   // ------------------------------------------------------------------ players
 
   var players = [];
-  var qs = new URLSearchParams(window.location.search);
 
   function envelope(scene, t) {
     return ramp(t, 0, 0.5) * (1 - ramp(t, scene.dur - 0.9, 0.75));

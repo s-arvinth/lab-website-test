@@ -7,7 +7,7 @@
  *   data-palette, data-font           colours and type, sections 1 and 2
  *   data-hero, data-shape             the home page hero, section 5
  *   data-news, data-areas, data-portraits  page pieces, sections 6, 7 and 9
- * data-behind and data-opening are read by assets/js/dotfield.js.
+ * data-behind, data-strength and data-opening are read by assets/js/dotfield.js.
  */
 
 /* ---------------------------------------------------------------- 1. fonts */
@@ -199,6 +199,9 @@ html[data-font="plex"] .bl-eyebrow { font-size: 15px; }
   --edge: max(var(--gutter), calc((100% - var(--wrap)) / 2));
   position: relative;
   display: grid;
+  /* Lets the "name inside the band" layout react to the hero's own width
+     (see the @container rule in section 14), not the window's. */
+  container: hero / inline-size;
 }
 .bl-field { display: block; width: 100%; aspect-ratio: 27.1 / 10.26; }
 
@@ -485,8 +488,9 @@ html[data-portraits="square"] .bl-member-lead .bl-portrait { border-radius: 30px
 
 /* ---------------------------------------------------------------- 14. smaller screens */
 
-@media (max-width: 1280px) {
-  /* Not enough width for the name inside the band: put it on the lower edge instead. */
+@container hero (max-width: 1099px) {
+  /* Not enough width for the name inside the band: put it on the lower edge instead.
+     dotfield.js uses the same width to decide where the scenes sit. */
   html[data-hero="band-inset"] .bl-hero-lockup { grid-row: 2; align-self: start; margin-top: calc(var(--logo-size) * -1.06); }
   html[data-hero="band-inset"] .bl-hero-scales { grid-column: 3; justify-self: end; padding-top: 26px; text-align: right; }
   html[data-hero="band-inset"] .bl-scales { justify-content: flex-end; }
