@@ -22,10 +22,12 @@ git fetch upstream
 
 work="$(mktemp -d)"
 git worktree add -B "$branch" "$work" upstream/main >/dev/null
+# Leave no stray worktree behind if a step fails.
+trap 'git worktree remove --force "$work" 2>/dev/null || true' EXIT
 (
   cd "$work"
   git read-tree -u --reset main
-  git rm -r -q --ignore-unmatch "${test_only[@]}"
+  git rm -r -q -f --ignore-unmatch "${test_only[@]}"
   git checkout -q upstream/main -- .github/workflows/deploy.yml
   if git diff --cached --quiet; then
     echo "The real site already has these files."
@@ -33,7 +35,6 @@ git worktree add -B "$branch" "$work" upstream/main >/dev/null
     git commit -q -m "$msg"
   fi
 )
-git worktree remove --force "$work"
 
 echo "Branch $branch is ready: $(git log --oneline -1 "$branch")"
 echo "Check it, then push it to upstream and open a pull request on bisect-group."
