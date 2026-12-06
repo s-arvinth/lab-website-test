@@ -70,15 +70,23 @@ git merge upstream/main
 git push
 ```
 
-## Send a finished design to the real site
+## Send the site to the real site
 
-Set `default` in `_data/designs.yml` to the chosen version. Then:
+Set `default` in `_data/designs.yml` to the chosen version and push to this repo. Check the test site. Then:
+
+```bash
+scripts/promote.sh "Short description of the update"
+git push upstream site-update      # then open a pull request on bisect-group and merge it
+```
+
+`scripts/promote.sh` makes the branch `site-update`: one new commit on top of the real site's `main`, holding this repo's current files without the test-only pieces. It pushes nothing.
+
+The test-only pieces are `_config.test.yml`, `TESTING.md`, the Versions page, `scripts/`, the design tool (`assets/js/designlab.js`, `assets/css/designlab.css`), and this repo's changes to the deploy workflow. The real site keeps its own workflow.
+
+After the pull request is merged, bring the real site's history back here so the two stay related:
 
 ```bash
 git fetch upstream
-git switch -c my-change upstream/main
-git cherry-pick <commit>       # the commits to promote, not the test setup commit
-git push upstream my-change    # then open a pull request on bisect-group
+git merge upstream/main
+git push
 ```
-
-Keep these out of what goes to the real site: `_config.test.yml`, `TESTING.md`, the workflow changes, `_pages/versions.md`, and `scripts/build-frozen.sh`. The design tool files can go along: without `design_lab` they are never loaded.

@@ -51,7 +51,7 @@ The look of the site is set by switches: hero layout, how the dots behave next t
 - To change the site's design, change `default` in `_data/designs.yml`, or edit that version's `set`.
 - To add a switch option, add it to `knobs` in `_data/designs.yml` and write its CSS under the matching section of `assets/css/site.css`.
 
-The design tool, the Versions page, and the frozen copies exist only on the test site. `TESTING.md` covers them.
+The design tool, the Versions page, and the frozen copies exist only on the test copy of the site, where `TESTING.md` covers them.
 
 ## The dot animation
 

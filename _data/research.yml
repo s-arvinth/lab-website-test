@@ -89,7 +89,7 @@ areas:
 
   - key: process-control
     # The statement's own title is "Model Maintenance, Monitoring, and Control of
-    # (Bio-)chemical Reaction Systems from Data". Arvinth asked for a shorter one.
+    # (Bio-)chemical Reaction Systems from Data". A shorter one was asked for.
     title: Data-driven Monitoring and Control of Bioprocesses
     scenes:
       - {key: processes, label: Processes}
