@@ -51,6 +51,7 @@ html.dl-open .dl-panel { display: block; }
 .dl-close { padding: 5px 10px; border: 1px solid #cfd6df; border-radius: 6px; background: #fff; color: #111827; font-size: 12px; cursor: pointer; }
 .dl-close:hover { border-color: #111827; }
 
+.dl-intro { margin: 0; padding: 12px 16px; border-bottom: 1px solid #e5e9ef; background: #f6f7f9; color: #374151; font-size: 12.5px; }
 .dl-sec { padding: 14px 16px 0; }
 .dl-label { margin-bottom: 7px; color: #4b5563; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .dl-select, .dl-input { width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid #cfd6df; border-radius: 6px; background: #fff; color: #111827; font-size: 13px; }
