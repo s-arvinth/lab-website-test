@@ -1,7 +1,6 @@
 # The groups on the Lab Members page, in the order they appear.
 # Each member in people.yml names one of these keys as `category`.
-- {key: postdoc, title: "Postdoctoral researchers"}
-- {key: staff, title: "Research scientists and fellows"}
+- {key: postdoc, title: "Postdoctoral researchers and research scientists"}
 - {key: phd, title: "PhD students"}
 - {key: ms, title: "MS students"}
 - {key: mtech, title: "MTech students"}

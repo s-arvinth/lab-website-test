@@ -19,7 +19,7 @@
     email: niravbhatt@iitm.ac.in
   todo: "add scholar/website links."
 
-# ---------------------------------------------------------------- postdoctoral researchers
+# ---------------------------------------------------------------- postdoctoral researchers and research scientists
 
 - name: Gunjan Chorasiya
   category: postdoc
@@ -85,10 +85,8 @@
     email: dholey.moumita5@gmail.com
   todo: "She sent a CV, not the form. Bio and topics written from the CV; ask her to confirm. Phone number in the CV left out."
 
-# ---------------------------------------------------------------- research scientists and fellows
-
 - name: Prerna Bhalla
-  category: staff
+  category: postdoc
   role: Research scientist
   program: Project staff, Wadhwani School of Data Science and AI
   joined: 2024
@@ -104,17 +102,6 @@
     email: prernabhalla89@gmail.com
     orcid: https://orcid.org/0009-0000-3861-3660
     linkedin: https://www.linkedin.com/in/dr-prerna-bhalla-b5b21a62/
-
-- name: Arvinth S
-  category: staff
-  role: Post-baccalaureate research fellow
-  program: Wadhwani School of Data Science and AI
-  photo: assets/img/people/arvinth.webp
-  bio: >-
-    Arvinth S is a post-baccalaureate research fellow and a graduate of IIT Madras. He builds mathematical and AI models of how disease spreads and what it takes to stop it, including age- and region-structured transmission models of HPV and cervical cancer in India.
-  links:
-    website: https://arvinthshanmugam.com
-  todo: "Only a photo was in the folder. Role and bio taken from his own website; he should confirm and add topics and links."
 
 # ---------------------------------------------------------------- PhD students
 
@@ -406,6 +393,17 @@
     email: shreebodhsi@gmail.com
     github: https://github.com/ShreeA123
     linkedin: https://in.linkedin.com/in/shreebodh-inamdar
+
+- name: Arvinth S
+  category: associate
+  role: Post-baccalaureate research fellow
+  program: Wadhwani School of Data Science and AI
+  photo: assets/img/people/arvinth.webp
+  bio: >-
+    Arvinth S is a post-baccalaureate research fellow and a graduate of IIT Madras. He builds mathematical and AI models of how disease spreads and what it takes to stop it, including age- and region-structured transmission models of HPV and cervical cancer in India.
+  links:
+    website: https://arvinthshanmugam.com
+  todo: "Only a photo was in the folder. Role and bio taken from his own website; he should confirm and add topics and links."
 
 # ---------------------------------------------------------------- alumni
 

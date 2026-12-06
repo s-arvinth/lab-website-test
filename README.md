@@ -6,16 +6,17 @@ Source of <https://bisect-group.github.io>. Jekyll site with a custom theme.
 
 | What | Where |
 | --- | --- |
-| Home, Research, Lab Members, Publications, Software, News, Contact pages | `_pages/` (front matter sets `layout`, `permalink`, `nav`, `nav_order`) |
-| Home page tagline, research heading and summary | `_pages/index.md` |
+| Home, Research, Lab Members, Publications, Software, Contact pages | `_pages/` (front matter sets `layout`, `permalink`, `nav`, `nav_order`) |
+| Home page tagline and the "Our Research" text | `_pages/index.md` |
 | Research areas and projects | `_data/research.yml` |
 | Members and their groups | `_data/people.yml`, `_data/people_groups.yml` (photos in `assets/img/people/`) |
-| News items | `_news/YYYY-MM-slug.md` |
+| News items (the News page is off for now) | `_news/YYYY-MM-slug.md` |
 | Papers | `_bibliography/papers.bib` |
 
 Research fields:
 
-- `areas`: the five scales the lab works at. Each has a `key`, a one-word `label`, a one-line `line`, a `title`, and a `summary`. The home page animation, the home page list, and the Research page are built from this list.
+- `areas`: the five research areas, one for each scene of the home page animation. Each has a `key`, a one-word `label`, a `line` (the area's name, shown under the animation), a `title`, and a `summary`. `detail` holds further paragraphs. `parts` lists the sub-problems, each with a `title` and `text`; `parts_intro` is a line shown above them, and it also numbers them. The home page animation and the Research page are built from this list.
+- The wording of the areas, of the Research page introduction, and of "Our Research" on the home page comes from Nirav's research statement. Keep it word for word.
 - `cards`: a list of projects with `title`, `tag`, `summary`, and `links` (each link has `label` and `url`). `area` attaches a project to a research area by its `key`. A project with no `area` appears under "More from the lab".
 - The Software page lists every project that has a link whose label contains "code".
 
@@ -23,7 +24,7 @@ People fields:
 
 - `name`, `role` (separate several roles with `;`)
 - `lead: true` for the head of the lab
-- `category`: the group the member is listed under. The groups and their order are in `_data/people_groups.yml` (postdoc, staff, phd, ms, mtech, dual, associate, alumni).
+- `category`: the group the member is listed under. The groups and their order are in `_data/people_groups.yml` (postdoc, phd, ms, mtech, dual, associate, alumni). Research scientists are listed with the postdoctoral researchers, and research fellows with the project associates..
 - `program`, `joined` (year), `guides`: shown in small text under the role
 - `degree`, `now`: for alumni, the degree completed and the current position
 - `photo`: path such as `assets/img/people/name.webp`, or `null` to show an initial. Use a square photo with no location data in it.
@@ -32,7 +33,7 @@ People fields:
 - `links`: `email`, `scholar`, `orcid`, `github`, `linkedin`, or `website`
 - `todo`: an internal note. The site never shows it.
 
-News fields:
+News is off the site for now. To bring it back, set `published` and `nav` to `true` in `_pages/news.md`. News fields:
 
 - `date`: the full date, for example `2026-09-15`. The site shows the month and year.
 - `title`: the bold heading
@@ -42,7 +43,7 @@ Optional bib fields: `abbr`, `html` (project page), `pdf`, `doi`, `code`, `arxiv
 
 ## Design switches and versions
 
-The look of the site is set by switches: hero layout, how the dots behave next to the lab name and how strongly, dot field outline, opening scene, type, colours, news layout, research layout, and portrait shape. `_data/designs.yml` lists every switch and its options, the named versions (each a combination of switch values), and which version is the default.
+The look of the site is set by switches: hero layout, how the dots behave next to the lab name and how strongly, dot field outline, opening scene, type, colours, research layout, and portrait shape. `_data/designs.yml` lists every switch and its options, the named versions (each a combination of switch values), and which version is the default.
 
 - The default version's switches are written onto `<html>` as `data-` attributes when the site is built. `assets/css/site.css` and `assets/js/dotfield.js` read them.
 - To change the site's design, change `default` in `_data/designs.yml`, or edit that version's `set`.

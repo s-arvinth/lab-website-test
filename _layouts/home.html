@@ -20,48 +20,14 @@ layout: default
   </div>
 </section>
 
-<section class="bl-band">
-  <div class="bl-wrap bl-split">
-    <aside class="bl-newsbox" aria-labelledby="news-heading">
-      <h2 class="bl-newsbox-title" id="news-heading">News and Events</h2>
-      <hr>
-      {% include news_list.html limit=3 %}
-      <hr>
-      <a href="{{ '/news/' | relative_url }}">See all news</a>
-    </aside>
-    <div class="bl-split-main">
-      <p class="bl-eyebrow">Our Research</p>
-      <h2 class="bl-h2">{{ page.research_title }}</h2>
+<section class="bl-section bl-about">
+  <div class="bl-wrap">
+    {%- comment %} The lab's full name. The letters that make up "BiSECt" are bold. {% endcomment %}
+    <p class="bl-fullname"><span class="bl-sr">BioSystems Engineering and Control Lab</span><span aria-hidden="true"><b>Bi</b>o<b>S</b>ystems <b>E</b>ngineering and <b>C</b>on<b>t</b>rol Lab</span></p>
+    <div class="bl-about-body">
+      <h2 class="bl-eyebrow">Our Research</h2>
       {{ content }}
     </div>
-  </div>
-</section>
-
-<section class="bl-section" id="areas">
-  <div class="bl-wrap">
-    <p class="bl-eyebrow">Research Areas</p>
-    <div class="bl-areas">
-    {%- for a in areas %}
-    {%- assign projects = site.data.research.cards | where: "area", a.key -%}
-    <article class="bl-area" data-dotfield-replay>
-      <div class="bl-area-text">
-        <p class="bl-area-kicker"><span>0{{ forloop.index }}</span>{{ a.label }}</p>
-        <h2 class="bl-h2">{{ a.title }}</h2>
-        <p>{{ a.summary }}</p>
-        {%- if projects.size > 0 %}
-        <p class="bl-area-projects">Projects:
-          {%- for c in projects %} <a href="{{ '/research/' | relative_url }}#{{ c.title | slugify }}">{{ c.title }}</a>{% unless forloop.last %},{% endunless %}{% endfor %}
-        </p>
-        {%- endif %}
-      </div>
-      <div class="bl-area-glyph">
-        <canvas class="bl-field" data-dotfield="glyph" data-scene="{{ a.key }}" aria-hidden="true"></canvas>
-        <span class="bl-area-label">{{ a.label }}</span>
-      </div>
-    </article>
-    {%- endfor %}
-    </div>
-    <p class="bl-more"><a href="{{ '/research/' | relative_url }}">All research &gt;&gt;</a></p>
   </div>
 </section>
 
