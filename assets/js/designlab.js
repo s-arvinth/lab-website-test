@@ -70,7 +70,8 @@
   var stored = quiet ? null : read(STORE);
   if (stored && stored.set) {
     set = complete(stored.set);
-    base = stored.base || base;
+    // The remembered version may have been renamed or removed since.
+    if (stored.base && (version(stored.base) || String(stored.base).indexOf('saved:') === 0)) base = stored.base;
   }
   if (qs.has('v') && version(qs.get('v'))) {
     base = qs.get('v');

@@ -18,8 +18,7 @@
  * Design switches, read from attributes on <html>
  *   data-hero     side | band-center | band-left | band-below | band-inset | stage
  *   data-shape    lens | capsule | slab | dish        (lattice outline when not a band)
- *   data-dots     filled | ring | fine
- *   data-motion   still | active | all
+ *   data-behind   soft | faint | tint | small | clear (dots under text laid over the hero)
  *   data-opening  none | name                         (lab name written in dots first)
  *   data-palette  coral | teal | saffron | mono | night
  * Call BLDotfield.refresh() after changing them.
@@ -67,13 +66,13 @@
 
   // ------------------------------------------------------------------ colours
 
-  // base: resting dot.  edge: resting dot when drawn as a ring or a fine point.
+  // base: resting dot.  glow: resting dot under the lab name, in the 'tint' treatment.
   var PALETTES = {
-    coral:   { base: '#e6eef5', edge: '#c3d3e3', ink: '#17457a', blue: '#3f8fe0', teal: '#18a79b', coral: '#ef5b6c', amber: '#f2ab3a', violet: '#8b72d8', mist: '#8fa9c9', line: '#a9bdd2', rec: '#f6b7bf' },
-    teal:    { base: '#e2edf1', edge: '#bdd0da', ink: '#12365f', blue: '#3b82d6', teal: '#0f9d8f', coral: '#f0695c', amber: '#f0a630', violet: '#7c6bd6', mist: '#8aa6bf', line: '#a6bccc', rec: '#f7beb6' },
-    saffron: { base: '#eae8f4', edge: '#cbc7e4', ink: '#2d2a72', blue: '#4f7fe0', teal: '#16a394', coral: '#e8554e', amber: '#f08a1c', violet: '#8e5fd0', mist: '#9a97c4', line: '#b4b1d6', rec: '#f5b8b3' },
-    mono:    { base: '#e7eaee', edge: '#c4cbd4', ink: '#111827', blue: '#2563eb', teal: '#0d9488', coral: '#e5484d', amber: '#d99a1c', violet: '#7c3aed', mist: '#8a94a3', line: '#a9b1bd', rec: '#f3b6b8' },
-    night:   { base: '#1a3050', edge: '#3a5a86', ink: '#dbe7f6', blue: '#6fb1ff', teal: '#3fd0c1', coral: '#ff7d8c', amber: '#ffc55c', violet: '#b39cff', mist: '#7f9cc0', line: '#56729a', rec: '#8a4857' }
+    coral:   { base: '#e6eef5', glow: '#f9d3d9', ink: '#17457a', blue: '#3f8fe0', teal: '#18a79b', coral: '#ef5b6c', amber: '#f2ab3a', violet: '#8b72d8', mist: '#8fa9c9', line: '#a9bdd2', rec: '#f6b7bf' },
+    teal:    { base: '#e2edf1', glow: '#c4e9e3', ink: '#12365f', blue: '#3b82d6', teal: '#0f9d8f', coral: '#f0695c', amber: '#f0a630', violet: '#7c6bd6', mist: '#8aa6bf', line: '#a6bccc', rec: '#f7beb6' },
+    saffron: { base: '#eae8f4', glow: '#fbd9b8', ink: '#2d2a72', blue: '#4f7fe0', teal: '#16a394', coral: '#e8554e', amber: '#f08a1c', violet: '#8e5fd0', mist: '#9a97c4', line: '#b4b1d6', rec: '#f5b8b3' },
+    mono:    { base: '#e7eaee', glow: '#cddcfb', ink: '#111827', blue: '#2563eb', teal: '#0d9488', coral: '#e5484d', amber: '#d99a1c', violet: '#7c3aed', mist: '#8a94a3', line: '#a9b1bd', rec: '#f3b6b8' },
+    night:   { base: '#1a3050', glow: '#1d5560', ink: '#dbe7f6', blue: '#6fb1ff', teal: '#3fd0c1', coral: '#ff7d8c', amber: '#ffc55c', violet: '#b39cff', mist: '#7f9cc0', line: '#56729a', rec: '#8a4857' }
   };
   Object.keys(PALETTES).forEach(function (k) {
     Object.keys(PALETTES[k]).forEach(function (c) { PALETTES[k][c] = hex(PALETTES[k][c]); });
@@ -84,8 +83,7 @@
     return {
       hero: d.hero || 'side',
       shape: d.shape || 'lens',
-      dots: d.dots || 'filled',
-      motion: d.motion || 'still',
+      behind: d.behind || 'soft',
       opening: d.opening || 'none',
       palette: PALETTES[d.palette] ? d.palette : 'coral'
     };
@@ -148,7 +146,7 @@
     if (kind === 'band') { minX = 0; maxX = cols - 0.5; }
 
     var L = {
-      kind: kind, cols: cols, rows: rows, oc: oc, or: or, dots: dots, n: dots.length,
+      kind: kind, align: opt.align || 'center', cols: cols, rows: rows, oc: oc, or: or, dots: dots, n: dots.length,
       minX: minX, maxX: maxX, padX: padX, padY: padY,
       wUnits: maxX - minX + 2 * padX,
       hUnits: (rows - 1) * RY + 2 * padY
@@ -167,20 +165,16 @@
     L.ax = function (q, row) { return q + row / 2 + oc; };
     L.ay = function (row) { return (row + or) * RY; };
 
-    // near[i]: the six touching neighbours.  wide[i]: everyone within 2.6 pitches.
-    var near = [], wide = [], i, j;
-    for (i = 0; i < L.n; i++) { near.push([]); wide.push([]); }
+    // near[i]: the six touching neighbours of dot i.
+    var near = [], i, j;
+    for (i = 0; i < L.n; i++) near.push([]);
     for (i = 0; i < L.n; i++) {
       for (j = i + 1; j < L.n; j++) {
-        var ex = dots[i].x - dots[j].x, ey = dots[i].y - dots[j].y, d2 = ex * ex + ey * ey;
-        if (d2 < 6.8) {
-          wide[i].push(j); wide[j].push(i);
-          if (d2 < 1.1) { near[i].push(j); near[j].push(i); }
-        }
+        var ex = dots[i].x - dots[j].x, ey = dots[i].y - dots[j].y;
+        if (ex * ex + ey * ey < 1.1) { near[i].push(j); near[j].push(i); }
       }
     }
     L.near = near;
-    L.wide = wide;
     return L;
   }
 
@@ -191,15 +185,13 @@
     this.n = n;
     this.amt = new Float32Array(n);
     this.scl = new Float32Array(n);
-    this.dx = new Float32Array(n);
-    this.dy = new Float32Array(n);
     this.col = new Array(n);
     this.lines = [];
     this.paths = [];
     this.marks = [];
   }
   Frame.prototype.reset = function () {
-    for (var i = 0; i < this.n; i++) { this.amt[i] = 0; this.scl[i] = 1; this.dx[i] = 0; this.dy[i] = 0; }
+    for (var i = 0; i < this.n; i++) { this.amt[i] = 0; this.scl[i] = 1; }
     this.lines.length = 0;
     this.paths.length = 0;
     this.marks.length = 0;
@@ -209,10 +201,6 @@
     if (i < 0 || k <= 0) return;
     if (k >= this.amt[i]) { this.amt[i] = k > 1 ? 1 : k; this.col[i] = col; }
     if (scale && scale > this.scl[i]) this.scl[i] = scale;
-  };
-  // Move dot i away from its lattice site, in pitches.
-  Frame.prototype.shift = function (i, dx, dy) {
-    this.dx[i] = dx; this.dy[i] = dy;
   };
   // A straight line, drawn from its start up to `prog` of its length.
   Frame.prototype.line = function (x1, y1, x2, y2, col, a, w, prog, dash) {
@@ -583,8 +571,9 @@
   // ------------------------------------------------------------------ scene 4: a process, measured and brought to its setpoint
 
   function sceneProcesses(L) {
-    // On a band the chart runs the full width; elsewhere it fits the scene area.
-    var X0 = L.kind === 'band' ? 1.0 : L.oc + 1.0;
+    // On a band the chart runs the full width (or, when the scenes sit to the
+    // right of the lab name, from just left of them); elsewhere it fits the scene area.
+    var X0 = L.kind !== 'band' ? L.oc + 1.0 : L.align === 'right' ? L.oc - 2 : 1.0;
     var X1 = L.kind === 'band' ? L.maxX - 0.9 : L.oc + 24.6;
     var K = (X1 - X0) / 23.6;
     var S1 = X0 + 4.6 * K, S2 = X0 + 14.6 * K;
@@ -639,9 +628,8 @@
 
   // ------------------------------------------------------------------ scene 5: a population, and an outbreak that vaccination stops
 
-  function scenePopulations(L, motion) {
+  function scenePopulations(L) {
     var N = L.n, dots = L.dots, rnd = rng(23), i, j;
-    var DUR = 7.4, T_SEED = 1.25;
     var W = L.maxX - L.minX, midY = (L.rows - 1) * RY / 2;
     var vacc = new Array(N), tv = new Array(N), tinf = new Array(N);
     for (i = 0; i < N; i++) {
@@ -660,74 +648,30 @@
       return best;
     }
     var seeds = [nearest(L.minX + 0.09 * W, midY - 1.2 * RY), nearest(L.minX + 0.13 * W, midY + 2 * RY)];
-    seeds.forEach(function (s) { vacc[s] = false; tinf[s] = T_SEED; });
-
-    var sim = null;
-    if (motion === 'still') {
-      // Fixed dots: the infection passes from each dot to the dots it touches.
-      var delay = [];
-      for (i = 0; i < N; i++) delay.push(0.1 + 0.09 * rnd());
-      var changed = true, guard = 0;
-      while (changed && guard++ < 400) {
-        changed = false;
-        for (i = 0; i < N; i++) {
-          if (vacc[i]) continue;
-          for (j = 0; j < L.near[i].length; j++) {
-            var nb = L.near[i][j];
-            if (vacc[nb] || tinf[nb] === Infinity) continue;
-            var cand = tinf[nb] + delay[i];
-            if (cand < tinf[i] - 1e-9) { tinf[i] = cand; changed = true; }
-          }
+    seeds.forEach(function (s) { vacc[s] = false; tinf[s] = 1.25; });
+    // The infection passes from each dot to the dots it touches, after a short delay.
+    var delay = [];
+    for (i = 0; i < N; i++) delay.push(0.1 + 0.09 * rnd());
+    var changed = true, guard = 0;
+    while (changed && guard++ < 400) {
+      changed = false;
+      for (i = 0; i < N; i++) {
+        if (vacc[i]) continue;
+        for (j = 0; j < L.near[i].length; j++) {
+          var nb = L.near[i][j];
+          if (vacc[nb] || tinf[nb] === Infinity) continue;
+          var cand = tinf[nb] + delay[i];
+          if (cand < tinf[i] - 1e-9) { tinf[i] = cand; changed = true; }
         }
       }
-    } else {
-      // Moving dots: everyone wanders around a home site and the infection
-      // passes on contact. Worked out once, then played back.
-      var FPS = 30, frames = Math.ceil(DUR * FPS) + 2, dt = 1 / FPS, TC = 0.45;
-      var DX = new Float32Array(frames * N), DY = new Float32Array(frames * N);
-      var ox = new Float32Array(N), oy = new Float32Array(N);
-      var INFECTIOUS = 1.15, REACH = 0.66, PASS = motion === 'all' ? 0.42 : 0.6;
-      var gauss = function () { return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(TAU * rnd()); };
-      for (var fr = 0; fr < frames; fr++) {
-        var t = fr * dt, base = fr * N;
-        var amp = ramp(t, 0.85, 0.7) * (1 - ramp(t, DUR - 1.55, 0.7));
-        for (i = 0; i < N; i++) {
-          var sick = t >= tinf[i] && t < tinf[i] + INFECTIOUS;
-          // 'all': everyone roams.  'active': only the infectious travel.
-          var sigma = motion === 'all' ? (sick ? 0.58 : 0.2) : (sick ? 0.8 : 0.03);
-          var kick = sigma * Math.sqrt(2 * dt / TC);
-          ox[i] += -ox[i] / TC * dt + kick * gauss();
-          oy[i] += -oy[i] / TC * dt + kick * gauss();
-          DX[base + i] = ox[i] * amp;
-          DY[base + i] = oy[i] * amp;
-        }
-        if (t < T_SEED) continue;
-        for (i = 0; i < N; i++) {
-          if (!(t >= tinf[i] && t < tinf[i] + INFECTIOUS)) continue;
-          var xi = dots[i].x + DX[base + i], yi = dots[i].y + DY[base + i], list = L.wide[i];
-          for (j = 0; j < list.length; j++) {
-            var o = list[j];
-            if (vacc[o] || tinf[o] < Infinity) continue;
-            var ex = dots[o].x + DX[base + o] - xi, ey = dots[o].y + DY[base + o] - yi;
-            if (ex * ex + ey * ey < REACH * REACH && rnd() < PASS) tinf[o] = t + dt;
-          }
-        }
-      }
-      sim = { fps: FPS, frames: frames, dx: DX, dy: DY };
     }
 
     return {
       key: 'populations',
-      dur: DUR,
+      dur: 7.4,
       hold: 5.4,
       draw: function (f, t, P) {
-        var base = 0, base2 = 0, k = 0;
-        if (sim) {
-          var pos = Math.max(0, Math.min(sim.frames - 1.001, t * sim.fps)), fr = Math.floor(pos);
-          k = pos - fr; base = fr * N; base2 = base + N;
-        }
         for (var i = 0; i < N; i++) {
-          if (sim) f.shift(i, sim.dx[base + i] * (1 - k) + sim.dx[base2 + i] * k, sim.dy[base + i] * (1 - k) + sim.dy[base2 + i] * k);
           if (vacc[i]) {
             f.dot(i, P.teal, ramp(t, tv[i], 0.3), 1 + 0.2 * pop(t, tv[i]));
           } else if (tinf[i] < Infinity) {
@@ -746,15 +690,14 @@
       var title = sceneTitle(L);
       if (title) list.push(title);
     }
-    list.push(sceneMolecules(L), sceneReactions(L), sceneNetworks(L), sceneProcesses(L), scenePopulations(L, design.motion));
+    list.push(sceneMolecules(L), sceneReactions(L), sceneNetworks(L), sceneProcesses(L), scenePopulations(L));
     return list;
   }
 
   // ------------------------------------------------------------------ renderer
 
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var CLOCK0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  function clock() { return (((window.performance && performance.now) ? performance.now() : Date.now()) - CLOCK0) / 1000; }
+  var FEATHER = 1.7;   // how far, in pitches, the effect of overlaid text reaches past its edge
 
   function Field(canvas, hero) {
     this.canvas = canvas;
@@ -765,7 +708,7 @@
     this.sig = '';
     this.w = 0;
     this.h = 0;
-    this.hidden = null;
+    this.cover = null;
   }
 
   // Work out which lattice this canvas needs, rebuild it if that changed, and
@@ -785,13 +728,13 @@
         kind = design.shape;
       }
     }
-    var sig = [kind, opt.cols, opt.rows, opt.align, design.motion, design.opening].join('|');
+    var sig = [kind, opt.cols, opt.rows, opt.align, design.opening].join('|');
     if (sig !== this.sig) {
       this.sig = sig;
       this.L = Lattice(kind, opt);
       this.frame = new Frame(this.L.n);
       this.scenes = buildScenes(this.L, design, this.hero);
-      this.hidden = null;
+      this.cover = null;
     }
     var L = this.L;
     if (kind === 'band') {
@@ -809,57 +752,59 @@
       this.w = w; this.h = h; this.dpr = dpr;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      this.hidden = null;
+      this.cover = null;
     }
     this.p = Math.min(w / L.wUnits, h / L.hUnits);
     this.ox = (w - L.wUnits * this.p) / 2 + (L.padX - L.minX) * this.p;
     this.oy = (h - L.hUnits * this.p) / 2 + L.padY * this.p;
-    if (!this.hidden) this.mask();
+    if (!this.cover) this.mask();
     return true;
   };
 
-  // Hide the dots that sit under text laid over the canvas.
+  // Text laid over the canvas (elements marked data-dotfield-mask) covers some
+  // dots. cover[i] is 1 for a dot right under the text and falls smoothly to 0
+  // a little way past its edge. hard[i] marks the dots inside the text's box.
+  // Small text is marked data-dotfield-mask="soft": the dots always fade away
+  // under it, whatever treatment the lab name has. That is veil[i].
   Field.prototype.mask = function () {
-    var L = this.L, hidden = new Uint8Array(L.n);
-    this.hidden = hidden;
+    var L = this.L, cover = new Float32Array(L.n), veil = new Float32Array(L.n), hard = new Uint8Array(L.n), list = [];
+    this.cover = cover;
+    this.veil = veil;
+    this.hard = hard;
+    this.covered = list;
     if (!this.hero || !this.root) return;
     var box = this.canvas.getBoundingClientRect(), p = this.p, ox = this.ox, oy = this.oy;
+    var reach = (FEATHER + 0.5) * p;
     var els = this.root.querySelectorAll('[data-dotfield-mask]');
     for (var e = 0; e < els.length; e++) {
       var r = els[e].getBoundingClientRect();
-      if (!r.width || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
-      var x0 = (r.left - box.left - ox) / p - 0.62, x1 = (r.right - box.left - ox) / p + 0.62;
-      var y0 = (r.top - box.top - oy) / p - 0.3, y1 = (r.bottom - box.top - oy) / p + 0.3;
+      if (!r.width || r.right < box.left - reach || r.left > box.right + reach || r.bottom < box.top - reach || r.top > box.bottom + reach) continue;
+      var x0 = (r.left - box.left - ox) / p, x1 = (r.right - box.left - ox) / p;
+      var y0 = (r.top - box.top - oy) / p, y1 = (r.bottom - box.top - oy) / p;
+      var into = els[e].getAttribute('data-dotfield-mask') === 'soft' ? veil : cover;
       for (var i = 0; i < L.n; i++) {
         var d = L.dots[i];
-        if (d.x > x0 && d.x < x1 && d.y > y0 && d.y < y1) hidden[i] = 1;
+        var dx = Math.max(x0 - d.x, 0, d.x - x1), dy = Math.max(y0 - d.y, 0, d.y - y1);
+        if (dx > FEATHER || dy > FEATHER) continue;
+        var c = 1 - ss(Math.sqrt(dx * dx + dy * dy) / FEATHER);
+        if (c > into[i]) into[i] = c;
+        if (dx < 0.62 && dy < 0.3) hard[i] = 1;
       }
     }
+    for (var k = 0; k < L.n; k++) if (cover[k] > 0.002 || veil[k] > 0.002) list.push(k);
   };
 
   // Draw scene `si` at local time t. `env` (0..1) fades the whole scene in and out.
   Field.prototype.render = function (design, si, t, env) {
     if (!this.layout(design)) return;
-    var ctx = this.ctx, L = this.L, f = this.frame, dots = L.dots, n = L.n, hidden = this.hidden, i;
-    var P = PALETTES[design.palette], style = design.dots;
+    var ctx = this.ctx, L = this.L, f = this.frame, dots = L.dots, n = L.n, i;
+    var cover = this.cover, veil = this.veil, hard = this.hard, covered = this.covered, behind = design.behind;
+    var P = PALETTES[design.palette];
     var scene = this.scenes[Math.min(si, this.scenes.length - 1)];
     var s = this.p * this.dpr;
 
     f.reset();
     scene.draw(f, t, P);
-
-    // Gentle sway. 'all' moves every dot, 'active' only what is lit.
-    var sway = still || design.motion === 'still' ? 0 : 0.1, tc = clock();
-    function wx(x, y) { return sway * (Math.sin(0.83 * x + 0.52 * y + 1.25 * tc) + 0.6 * Math.sin(-0.47 * x + 1.07 * y + 0.85 * tc + 1.7)) / 1.6; }
-    function wy(x, y) { return sway * (Math.cos(0.66 * x - 0.79 * y + 1.05 * tc + 0.4) + 0.6 * Math.cos(0.41 * x + 0.88 * y - 1.35 * tc + 2.1)) / 1.6; }
-    var allMove = sway && design.motion === 'all';
-    var px = this.px && this.px.length === n ? this.px : (this.px = new Float32Array(n));
-    var py = this.py && this.py.length === n ? this.py : (this.py = new Float32Array(n));
-    for (i = 0; i < n; i++) {
-      var k = allMove ? 1 : sway ? Math.min(1, f.amt[i] * 1.2) : 0;
-      px[i] = dots[i].x + f.dx[i] + (k ? k * wx(dots[i].x, dots[i].y) : 0);
-      py[i] = dots[i].y + f.dy[i] + (k ? k * wy(dots[i].x, dots[i].y) : 0);
-    }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -867,35 +812,44 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Resting dots.
-    var restR = style === 'fine' ? 0.115 : style === 'ring' ? 0.235 : LIT_R;
+    // Resting dots: everything clear of the text in one go.
+    ctx.fillStyle = css(P.base, 1);
     ctx.beginPath();
     for (i = 0; i < n; i++) {
-      if (hidden[i]) continue;
-      ctx.moveTo(px[i] + restR, py[i]);
-      ctx.arc(px[i], py[i], restR, 0, TAU);
+      if (cover[i] > 0.002 || veil[i] > 0.002) continue;
+      ctx.moveTo(dots[i].x + LIT_R, dots[i].y);
+      ctx.arc(dots[i].x, dots[i].y, LIT_R, 0, TAU);
     }
-    if (style === 'ring') {
-      ctx.strokeStyle = css(P.edge, 1);
-      ctx.lineWidth = 0.055;
-      ctx.setLineDash([]);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = css(style === 'fine' ? P.edge : P.base, 1);
+    ctx.fill();
+    // Resting dots near or under the text, one at a time.
+    //   soft   fade almost away        faint  stay, but translucent
+    //   tint   change colour           small  shrink
+    //   clear  leave an empty box
+    for (var q = 0; q < covered.length; q++) {
+      i = covered[q];
+      var c = cover[i], alpha = 1, rad = LIT_R, colr = P.base;
+      if (behind === 'clear') { if (hard[i]) continue; }
+      else {
+        if (behind === 'faint') alpha = 1 - 0.4 * c;
+        else if (behind === 'tint') colr = mixc(P.base, P.glow, c);
+        else if (behind === 'small') rad = LIT_R * (1 - 0.62 * c);
+        else alpha = 1 - 0.9 * c;
+        alpha *= 1 - 0.9 * veil[i];
+      }
+      ctx.fillStyle = css(colr, alpha);
+      ctx.beginPath();
+      ctx.arc(dots[i].x, dots[i].y, rad, 0, TAU);
       ctx.fill();
     }
 
     for (i = 0; i < f.paths.length; i++) {
-      var q = f.paths[i];
-      ctx.strokeStyle = css(q[1], q[2] * env);
-      ctx.lineWidth = q[3];
-      ctx.setLineDash(q[4] || []);
+      var pth = f.paths[i];
+      ctx.strokeStyle = css(pth[1], pth[2] * env);
+      ctx.lineWidth = pth[3];
+      ctx.setLineDash(pth[4] || []);
       ctx.beginPath();
-      for (var j = 0; j < q[0].length; j++) {
-        var qx = q[0][j][0], qy = q[0][j][1];
-        if (sway) { var sx = wx(qx, qy), sy = wy(qx, qy); qx += sx; qy += sy; }
-        if (j) ctx.lineTo(qx, qy); else ctx.moveTo(qx, qy);
-      }
+      ctx.moveTo(pth[0][0][0], pth[0][0][1]);
+      for (var k = 1; k < pth[0].length; k++) ctx.lineTo(pth[0][k][0], pth[0][k][1]);
       ctx.stroke();
     }
     for (i = 0; i < f.lines.length; i++) {
@@ -904,50 +858,53 @@
       ctx.lineWidth = l[6];
       ctx.setLineDash(l[7] || []);
       ctx.beginPath();
-      if (sway) {
-        ctx.moveTo(l[0] + wx(l[0], l[1]), l[1] + wy(l[0], l[1]));
-        ctx.lineTo(l[2] + wx(l[2], l[3]), l[3] + wy(l[2], l[3]));
-      } else {
-        ctx.moveTo(l[0], l[1]);
-        ctx.lineTo(l[2], l[3]);
-      }
+      ctx.moveTo(l[0], l[1]);
+      ctx.lineTo(l[2], l[3]);
       ctx.stroke();
     }
     ctx.setLineDash([]);
 
-    // Lit dots.
+    // Lit dots. Under the text a scene's colour gives way to the resting dot.
     for (i = 0; i < n; i++) {
-      var a = f.amt[i] * env;
-      if (a < 0.004 || hidden[i]) continue;
-      var grow = Math.min(1, a * 1.5);
-      var rad = (restR + (LIT_R - restR) * grow) * (1 + (f.scl[i] - 1) * grow);
-      ctx.fillStyle = css(f.col[i], style === 'filled' ? a : Math.min(1, a * 1.15));
+      var a = f.amt[i] * env, r = LIT_R;
+      if (a < 0.004) continue;
+      var cv = cover[i], vv = veil[i];
+      if (cv > 0.002 || vv > 0.002) {
+        if (behind === 'clear') { if (hard[i]) continue; }
+        else {
+          // 'faint' keeps a ghost of the scene's colour; the others let it go.
+          a *= behind === 'faint' ? 1 - 0.74 * cv : (1 - cv) * (1 - cv);
+          a *= (1 - vv) * (1 - vv);
+          if (behind === 'small') r = LIT_R * (1 - 0.62 * cv);
+        }
+        if (a < 0.004) continue;
+      }
+      ctx.fillStyle = css(f.col[i], a);
       ctx.beginPath();
-      ctx.arc(px[i], py[i], rad, 0, TAU);
+      ctx.arc(dots[i].x, dots[i].y, r * (1 + (f.scl[i] - 1) * Math.min(1, a * 1.5)), 0, TAU);
       ctx.fill();
     }
 
     for (i = 0; i < f.marks.length; i++) {
-      var m = f.marks[i], mx = m[1], my = m[2];
-      if (sway) { var ux = wx(mx, my), uy = wy(mx, my); mx += ux; my += uy; }
+      var m = f.marks[i];
       if (m[0] === 'ring') {
         ctx.strokeStyle = css(m[4], m[5] * env);
         ctx.lineWidth = 0.05;
         ctx.beginPath();
-        ctx.arc(mx, my, m[3], 0, TAU);
+        ctx.arc(m[1], m[2], m[3], 0, TAU);
         ctx.stroke();
       } else if (m[0] === 'disc') {
         ctx.fillStyle = css(m[4], m[5] * env);
         ctx.beginPath();
-        ctx.arc(mx, my, m[3], 0, TAU);
+        ctx.arc(m[1], m[2], m[3], 0, TAU);
         ctx.fill();
       } else {
         var ang = m[6], hs = m[3];
         ctx.fillStyle = css(m[4], m[5] * env);
         ctx.beginPath();
-        ctx.moveTo(mx + Math.cos(ang) * hs * 0.55, my + Math.sin(ang) * hs * 0.55);
-        ctx.lineTo(mx + Math.cos(ang + 2.5) * hs, my + Math.sin(ang + 2.5) * hs);
-        ctx.lineTo(mx + Math.cos(ang - 2.5) * hs, my + Math.sin(ang - 2.5) * hs);
+        ctx.moveTo(m[1] + Math.cos(ang) * hs * 0.55, m[2] + Math.sin(ang) * hs * 0.55);
+        ctx.lineTo(m[1] + Math.cos(ang + 2.5) * hs, m[2] + Math.sin(ang + 2.5) * hs);
+        ctx.lineTo(m[1] + Math.cos(ang - 2.5) * hs, m[2] + Math.sin(ang - 2.5) * hs);
         ctx.closePath();
         ctx.fill();
       }
@@ -1053,7 +1010,7 @@
     this.refresh = function () {
       var keep = scenes()[si] ? scenes()[si].key : null;
       design = readDesign();
-      field.hidden = null;
+      field.cover = null;
       if (!field.layout(design)) return;
       var k = keep ? find(keep) : -1;
       if (k < 0) { si = 0; t = 0; } else si = k;
@@ -1071,8 +1028,8 @@
       }).observe(canvas);
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden && visible) start(); });
-    watch(canvas, function () { field.hidden = null; paint(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { field.hidden = null; paint(); });
+    watch(canvas, function () { field.cover = null; paint(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { field.cover = null; paint(); });
     paint();
     start();
   }

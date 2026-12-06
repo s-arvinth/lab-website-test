@@ -20,6 +20,9 @@ for tag in $tags; do
   git worktree add --detach "$work/src" "$tag" >/dev/null 2>&1
   config="$work/src/_config.yml"
   if [ -f "$work/src/_config.test.yml" ]; then config="$config,$work/src/_config.test.yml"; fi
+  # A frozen copy shows the design it had by default, with no design tool to change it.
+  printf 'design_lab: false\n' > "$work/frozen.yml"
+  config="$config,$work/frozen.yml"
   bundle exec jekyll build --source "$work/src" --config "$config" \
     --baseurl "$base/$tag" --destination "_site/$tag" --quiet
   # Say on every page that this is a frozen copy.
