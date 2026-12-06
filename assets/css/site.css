@@ -405,7 +405,12 @@ html[data-areas="grid"] .bl-area .bl-area-projects { order: 4; margin: 0; font-s
 .bl-member-name { margin: 0 0 6px; font-family: var(--f-head), "Helvetica Neue", Arial, sans-serif; font-size: 24px; line-height: 1.3; font-weight: 400; }
 html[data-font="serif"] .bl-member-name { font-weight: 600; }
 .bl-member-role { margin: 0; font-size: 18px; font-weight: 400; line-height: 1.5; }
-.bl-member-bio { margin-top: 26px; font-size: 16px; line-height: 1.6; }
+.bl-member-meta { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.bl-member-bio { margin-top: 22px; font-size: 16px; line-height: 1.6; }
+.bl-member-topics { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); list-style: none; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+.bl-member-topics li { position: relative; padding-left: 14px; }
+.bl-member-topics li + li { margin-top: 3px; }
+.bl-member-topics li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px var(--soft); }
 .bl-member-bio p:last-child { margin-bottom: 0; }
 .bl-member-sub { margin: 26px 0 0; font-family: var(--f-label), "Helvetica Neue", Arial, sans-serif; font-size: 16px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 .bl-member-sub + .bl-member-bio { margin-top: 8px; }
@@ -422,9 +427,16 @@ html[data-portraits="square"] .bl-member-lead .bl-portrait { border-radius: 30px
 .bl-member-lead .bl-member-body { max-width: 640px; padding-top: 6px; }
 
 .bl-members { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 60px; }
-.bl-members .bl-member-bio { max-width: 300px; }
-.bl-members-heading { margin: 90px 0 40px; }
-.bl-member-small .bl-portrait { width: 132px; height: 132px; }
+.bl-members .bl-member-bio, .bl-members .bl-member-topics, .bl-members .bl-member-meta { max-width: 320px; }
+/* groups of members, and the links that jump to them */
+.bl-group { scroll-margin-top: 16px; }
+.bl-group + .bl-group { margin-top: 84px; }
+.bl-group-title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 44px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-family: var(--f-head), "Helvetica Neue", Arial, sans-serif; font-size: var(--h2); line-height: 1.3; font-weight: var(--w-head); }
+.bl-group-title span, .bl-jump a span { font-family: var(--f-label), "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; color: var(--soft); }
+.bl-jump { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 28px; }
+.bl-jump a { padding: 5px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 400; }
+.bl-jump a:hover { border-color: var(--ink); text-decoration: none; }
+.bl-jump a span { margin-left: 4px; }
 
 /* ---------------------------------------------------------------- 10. publications */
 

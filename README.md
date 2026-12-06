@@ -9,7 +9,7 @@ Source of <https://bisect-group.github.io>. Jekyll site with a custom theme.
 | Home, Research, Lab Members, Publications, Software, News, Contact pages | `_pages/` (front matter sets `layout`, `permalink`, `nav`, `nav_order`) |
 | Home page tagline, research heading and summary | `_pages/index.md` |
 | Research areas and projects | `_data/research.yml` |
-| Members | `_data/people.yml` (photos in `assets/img/people/`) |
+| Members and their groups | `_data/people.yml`, `_data/people_groups.yml` (photos in `assets/img/people/`) |
 | News items | `_news/YYYY-MM-slug.md` |
 | Papers | `_bibliography/papers.bib` |
 
@@ -23,10 +23,13 @@ People fields:
 
 - `name`, `role` (separate several roles with `;`)
 - `lead: true` for the head of the lab
-- `group`: `current` or `alumni`
-- `photo`: path such as `assets/img/people/name.webp`, or `null` to show an initial
+- `category`: the group the member is listed under. The groups and their order are in `_data/people_groups.yml` (postdoc, staff, phd, ms, mtech, dual, associate, alumni).
+- `program`, `joined` (year), `guides`: shown in small text under the role
+- `degree`, `now`: for alumni, the degree completed and the current position
+- `photo`: path such as `assets/img/people/name.webp`, or `null` to show an initial. Use a square photo with no location data in it.
 - `bio`: Markdown text
-- `links`: `email`, `github`, `scholar`, `orcid`, or `website`
+- `topics`: a list of research topics. The page shows the first five.
+- `links`: `email`, `scholar`, `orcid`, `github`, `linkedin`, or `website`
 - `todo`: an internal note. The site never shows it.
 
 News fields:
