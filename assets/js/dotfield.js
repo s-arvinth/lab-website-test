@@ -22,6 +22,8 @@
  *   data-shape    lens | capsule | slab | dish        (lattice outline when not a band)
  *   data-behind   soft | tint | small | clear         (dots under text laid over the hero)
  *   data-strength light | medium | strong             (how far that treatment goes)
+ *   data-gaps     open | filled                       (whether dots between spaced letters react too)
+ *   data-crowd    band | block | lens                 (how much of a band the Populations scene uses)
  *   data-opening  none | name                         (lab name written in dots first)
  *   data-palette  coral | teal | saffron | mono | night
  * Call BLDotfield.refresh() after changing them.
@@ -89,6 +91,8 @@
       shape: d.shape || 'lens',
       behind: d.behind || 'soft',
       strength: d.strength || 'medium',
+      gaps: d.gaps || 'open',
+      crowd: d.crowd || 'band',
       opening: d.opening || 'none',
       palette: PALETTES[d.palette] ? d.palette : 'coral'
     };
@@ -99,6 +103,9 @@
   // The scenes are drawn for a 26 x 11 area. Bigger lattices place that area
   // at column offset `oc` and row offset `or` (always even, so the hex rows
   // keep their stagger).
+  // The lens outline of the original hero, row by row: first and last column.
+  var LENS = [[8, 18], [5, 21], [3, 23], [2, 24], [1, 25], [0, 25], [0, 24], [1, 24], [3, 22], [5, 20], [8, 17]];
+
   function Lattice(kind, opt) {
     opt = opt || {};
     var cols, rows, oc = 0, or = 0, padX = 0.8, padY = 0.8, span = [], r, c, a, b;
@@ -136,7 +143,7 @@
     } else {
       kind = 'lens';
       cols = 26; rows = 11;
-      span = [[8, 18], [5, 21], [3, 23], [2, 24], [1, 25], [0, 25], [0, 24], [1, 24], [3, 22], [5, 20], [8, 17]];
+      span = LENS.slice();
     }
 
     var dots = [], lookup = {}, minX = 1e9, maxX = -1e9;
@@ -635,12 +642,30 @@
 
   // ------------------------------------------------------------------ scene 5: a population, and an outbreak that vaccination stops
 
-  function scenePopulations(L) {
+  // crowd: on a band, 'band' uses every dot, 'block' only the scene area the
+  // other scenes use, 'lens' that area cut to the lens outline. Other outlines
+  // always use every dot.
+  function scenePopulations(L, crowd) {
     var N = L.n, dots = L.dots, rnd = rng(23), i, j;
-    var W = L.maxX - L.minX, midY = (L.rows - 1) * RY / 2;
+    var inside = new Array(N), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (i = 0; i < N; i++) {
+      var sc = dots[i].c - L.oc, sr = dots[i].r - L.or, ok = true;
+      if (L.kind === 'band' && crowd !== 'band') {
+        ok = sr >= 0 && sr <= 10 && sc >= 0 && sc <= 25;
+        if (ok && crowd === 'lens') ok = sc >= LENS[sr][0] && sc <= LENS[sr][1];
+      }
+      inside[i] = ok;
+      if (!ok) continue;
+      if (dots[i].x < x0) x0 = dots[i].x;
+      if (dots[i].x > x1) x1 = dots[i].x;
+      if (dots[i].y < y0) y0 = dots[i].y;
+      if (dots[i].y > y1) y1 = dots[i].y;
+    }
+    var W = x1 - x0, midY = (y0 + y1) / 2;
     var vacc = new Array(N), tv = new Array(N), tinf = new Array(N);
     for (i = 0; i < N; i++) {
-      var u = (dots[i].x - L.minX) / W;
+      var u = (dots[i].x - x0) / W;
+      // Drawn for every dot, so the pattern is the same whichever area is used.
       vacc[i] = rnd() < 0.1 + 0.6 * ss((u - 0.33) / 0.31);   // coverage rises from left to right
       tv[i] = 0.3 + 0.7 * rnd();
       tinf[i] = Infinity;
@@ -649,12 +674,13 @@
     function nearest(x, y) {
       var best = 0, bd = 1e9;
       for (var k = 0; k < N; k++) {
+        if (!inside[k]) continue;
         var ex = dots[k].x - x, ey = dots[k].y - y, d = ex * ex + ey * ey;
         if (d < bd) { bd = d; best = k; }
       }
       return best;
     }
-    var seeds = [nearest(L.minX + 0.09 * W, midY - 1.2 * RY), nearest(L.minX + 0.13 * W, midY + 2 * RY)];
+    var seeds = [nearest(x0 + 0.09 * W, midY - 1.2 * RY), nearest(x0 + 0.13 * W, midY + 2 * RY)];
     seeds.forEach(function (s) { vacc[s] = false; tinf[s] = 1.25; });
     // The infection passes from each dot to the dots it touches, after a short delay.
     var delay = [];
@@ -663,10 +689,10 @@
     while (changed && guard++ < 400) {
       changed = false;
       for (i = 0; i < N; i++) {
-        if (vacc[i]) continue;
+        if (vacc[i] || !inside[i]) continue;
         for (j = 0; j < L.near[i].length; j++) {
           var nb = L.near[i][j];
-          if (vacc[nb] || tinf[nb] === Infinity) continue;
+          if (vacc[nb] || !inside[nb] || tinf[nb] === Infinity) continue;
           var cand = tinf[nb] + delay[i];
           if (cand < tinf[i] - 1e-9) { tinf[i] = cand; changed = true; }
         }
@@ -679,6 +705,7 @@
       hold: 5.4,
       draw: function (f, t, P) {
         for (var i = 0; i < N; i++) {
+          if (!inside[i]) continue;
           if (vacc[i]) {
             f.dot(i, P.teal, ramp(t, tv[i], 0.3), 1 + 0.2 * pop(t, tv[i]));
           } else if (tinf[i] < Infinity) {
@@ -697,7 +724,7 @@
       var title = sceneTitle(L);
       if (title) list.push(title);
     }
-    list.push(sceneMolecules(L), sceneReactions(L), sceneNetworks(L), sceneProcesses(L), scenePopulations(L));
+    list.push(sceneMolecules(L), sceneReactions(L), sceneNetworks(L), sceneProcesses(L), scenePopulations(L, design.crowd));
     return list;
   }
 
@@ -738,7 +765,7 @@
         kind = design.shape;
       }
     }
-    var sig = [kind, opt.cols, opt.rows, opt.align, design.opening].join('|');
+    var sig = [kind, opt.cols, opt.rows, opt.align, design.opening, design.crowd].join('|');
     if (sig !== this.sig) {
       this.sig = sig;
       this.L = Lattice(kind, opt);
@@ -767,7 +794,7 @@
     this.p = Math.min(w / L.wUnits, h / L.hUnits);
     this.ox = (w - L.wUnits * this.p) / 2 + (L.padX - L.minX) * this.p;
     this.oy = (h - L.hUnits * this.p) / 2 + L.padY * this.p;
-    if (!this.cover) this.mask();
+    if (!this.cover) this.mask(design);
     return true;
   };
 
@@ -780,7 +807,7 @@
   // Small text is marked data-dotfield-mask="soft" and gives veil[i] instead:
   // dots always fade under it, whatever treatment the lab name has.
   // hard[i] marks the dots inside the text's box, for the 'clear' treatment.
-  Field.prototype.mask = function () {
+  Field.prototype.mask = function (design) {
     var L = this.L, n = L.n, i, e;
     var cover = new Float32Array(n), veil = new Float32Array(n), hard = new Uint8Array(n), list = [];
     this.cover = cover;
@@ -819,6 +846,8 @@
       g.lineWidth = (item.gain - 1) * 0.04 * parseFloat(st.fontSize) * k;
       var upper = st.textTransform === 'uppercase';
       var m = g.measureText('Hg'), up = m.fontBoundingBoxAscent || parseFloat(st.fontSize) * k * 0.8, down = m.fontBoundingBoxDescent || parseFloat(st.fontSize) * k * 0.2;
+      var fill = design && design.gaps === 'filled' && !item.soft, lines = {};
+      var cap = g.measureText('H').actualBoundingBoxAscent || up * 0.75;
       var walker = document.createTreeWalker(item.el, NodeFilter.SHOW_TEXT), node;
       while ((node = walker.nextNode())) {
         var text = node.nodeValue;
@@ -832,7 +861,21 @@
           g.fillText(ch, (rc.left - box.left) * k, (baseline - box.top) * k);
           // Thin lettering is drawn heavier here, so the dots give it as much room as bold lettering.
           if (item.gain > 1) g.strokeText(ch, (rc.left - box.left) * k, (baseline - box.top) * k);
+          if (fill) {
+            var key = Math.round(baseline), ln = lines[key] || (lines[key] = { y: baseline, l: rc.left, r: rc.right });
+            if (rc.left < ln.l) ln.l = rc.left;
+            if (rc.right > ln.r) ln.r = rc.right;
+          }
         }
+      }
+      // 'filled': a light wash from the first letter of each line to the last,
+      // as tall as a capital, so dots in the gaps between letters react as well.
+      if (fill) {
+        g.fillStyle = 'rgba(255,0,0,0.45)';
+        Object.keys(lines).forEach(function (key) {
+          var ln = lines[key];
+          g.fillRect((ln.l - box.left) * k, (ln.y - box.top) * k - cap, (ln.r - ln.l) * k, cap);
+        });
       }
     });
     this.ink = ink;
