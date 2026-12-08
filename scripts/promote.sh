@@ -19,6 +19,11 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 git fetch upstream
+# Never overwrite changes someone made on the real site since the last update.
+if [ -n "$(git rev-list main..upstream/main)" ]; then
+  echo "The real site has changes that are not in this copy. Run: git merge upstream/main" >&2
+  exit 1
+fi
 
 work="$(mktemp -d)"
 git worktree add -B "$branch" "$work" upstream/main >/dev/null
